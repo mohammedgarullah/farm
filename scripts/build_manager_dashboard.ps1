@@ -326,8 +326,8 @@ foreach ($r in $nonPlantRows) {
     $npNot += [int]$r.'farmers_summary/not_planted_farmers'
 }
 
-$agriTotalTgt1 = ($agriTargets | Measure-Object -Property target -Sum).Sum
-$animalTotalTgt1 = ($animalTargets | Measure-Object -Property target -Sum).Sum
+$agriTotalTgt1 = ($agriTargets | ForEach-Object { $_.target } | Measure-Object -Sum).Sum
+$animalTotalTgt1 = ($animalTargets | ForEach-Object { $_.target } | Measure-Object -Sum).Sum
 $agriS1Done = ($agriData | Where-Object { $_.s -eq 1 }).Count
 $animalS1Done = ($animalData | Where-Object { $_.s -eq 1 }).Count
 
