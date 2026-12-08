@@ -348,133 +348,180 @@ $animalJson = (@{
 
 $sharedCss = @'
   :root {
-    --primary: #205C3B; --primary-light: #2E7D52; --primary-soft: #EAF3EC;
-    --navy: #263746; --accent: #1d4ed8; --bg: #F4F6F8;
-    --card: #FFFFFF; --border: #E2E8F0; --text: #263746; --muted: #64748B;
-    --warn: #D49A32; --warn-bg: #FEF3C7;
-    --danger: #C34C4C; --danger-bg: #FEE2E2;
-    --ok-bg: #EAF3EC; --ok-fg: #205C3B;
+    --primary: #1b4332; --primary-light: #2d6a4f; --accent: #1d4ed8; --bg: #f4f6f9;
+    --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --muted: #64748b;
+    --green-bg: #dcfce7; --green-fg: #166534; --red-bg: #fee2e2; --red-fg: #991b1b;
+    --amber-bg: #fef3c7; --amber-fg: #92400e;
   }
-  * { box-sizing: border-box; font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif; }
-  html { scroll-behavior: smooth; }
+  * { box-sizing: border-box; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; overflow-x: hidden; }
   .header {
-    background: linear-gradient(135deg, #163E28, #205C3B);
-    color: #fff; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
-    box-shadow: 0 4px 16px rgba(32,92,59,0.18);
+    background: linear-gradient(135deg, #1b4332, #2d6a4f);
+    color: #fff; padding: 18px 26px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
   }
-  .brand-wrap { display: flex; align-items: center; gap: 14px; }
-  .brand-logo {
-    width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,0.16);
-    border: 1px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 15px; letter-spacing: 0.5px; flex-shrink: 0;
+  .header.animal-hdr { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+  .header h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .header .sub { font-size: 13px; opacity: 0.92; margin-top: 4px; }
+  .nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .nav-btn {
+    text-decoration: none; color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.38);
+    padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
   }
-  .header h1 { margin: 0; font-size: 1.22rem; font-weight: 800; }
-  .header .sub { font-size: 0.84rem; opacity: 0.92; margin-top: 3px; }
-  .nav-bar {
-    background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px;
-    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
-  }
-  .nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-  .nav-tab {
-    text-decoration: none; color: var(--muted); padding: 11px 15px; font-weight: 700; font-size: 0.86rem;
-    border-bottom: 3px solid transparent; transition: 0.15s; white-space: nowrap;
-  }
-  .nav-tab:hover { color: var(--primary); }
-  .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-soft); border-radius: 8px 8px 0 0; }
-  .nav-actions { display: flex; gap: 8px; padding: 6px 0; }
-  .btn-print {
-    background: var(--navy); color: #fff; border: none; padding: 8px 14px; border-radius: 9px;
-    font-weight: 700; font-size: 0.82rem; cursor: pointer;
-  }
-  .btn-excel {
-    background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 9px;
-    font-weight: 700; font-size: 0.82rem; cursor: pointer;
-  }
+  .nav-btn.current { background: #fff; color: #0f172a; }
   .toolbar {
     position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border);
-    padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    padding: 12px 26px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   }
   .stage-pills { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
   .pill {
     border: 1px solid var(--border); background: #f8fafc; color: var(--text);
-    padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 700;
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 700;
   }
   .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .sel { padding: 8px 12px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; background: #fff; min-width: 185px; color: var(--text); }
-  .container { max-width: 1340px; margin: 18px auto; padding: 0 16px 48px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 18px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); min-width: 0; }
-  .kpi-card { border-top: 4px solid var(--primary); }
-  .kpi-card.warn { border-top-color: var(--warn); }
-  .kpi-card.danger { border-top-color: var(--danger); }
-  .kpi-card.navy { border-top-color: var(--navy); }
-  .kpi-title { font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-  .kpi-val { font-size: 1.65rem; font-weight: 800; color: var(--navy); }
-  .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+  .pill.animal-act.active { background: var(--accent); border-color: var(--accent); }
+  .sel { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; background: #fff; min-width: 190px; }
+  .container { max-width: 1320px; margin: 20px auto; padding: 0 18px 44px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 15px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); min-width: 0; }
+  .kpi-title { font-size: 13px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
   .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 8px; }
-  .progress-bar { height: 100%; background: var(--primary); border-radius: 999px; }
-  .section-title { font-size: 1rem; font-weight: 800; color: var(--navy); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .chart-box { position: relative; height: 270px; width: 100%; }
-  .chart-box.tall { height: 320px; }
-  .cross-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .progress-bar { height: 100%; background: var(--primary-light); }
+  .section-title { font-size: 15.5px; font-weight: 800; color: var(--primary); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .chart-box { position: relative; height: 260px; width: 100%; }
   .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  th { background: var(--navy); color: #fff; padding: 10px 8px; text-align: center; font-weight: 700; white-space: nowrap; }
-  td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
-  td.right { text-align: right; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #1e3a5f; color: #fff; padding: 9px 8px; text-align: center; font-weight: 700; white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  td.right { text-align: right; font-weight: 600; }
   tr:hover td { background: #f8fafc; }
-  .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
-  .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
-  .b-warn { background: var(--warn-bg); color: #92400e; }
-  .b-no { background: var(--danger-bg); color: var(--danger); }
-  .cons-box { border: 2px solid var(--primary); background: var(--primary-soft); margin-bottom: 18px; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+  .b-ok { background: var(--green-bg); color: var(--green-fg); }
+  .b-no { background: var(--red-bg); color: var(--red-fg); }
+  .cons-box { border: 2px solid var(--primary-light); background: #f0fdf4; margin-bottom: 18px; }
+  .cons-box.animal-box { border-color: var(--accent); background: #eff6ff; }
   .stat-list { list-style: none; padding: 0; margin: 0; }
-  .stat-list li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 0.86rem; gap: 8px; }
-  .cons-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  .cons-controls input, .cons-controls select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.85rem; }
-  .mobile-cards { display: none; flex-direction: column; gap: 10px; }
-  .m-card { border: 1px solid var(--border); border-radius: 12px; padding: 13px; background: #fff; }
-  .m-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .stat-list li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; gap: 8px; }
   @media (max-width: 820px) {
     .header { padding: 14px 14px; }
-    .header h1 { font-size: 1.05rem; }
-    .nav-bar { padding: 4px 12px; }
+    .header h1 { font-size: 17px; }
     .toolbar { position: static; padding: 12px 14px; }
-    .sel, .cons-controls input, .cons-controls select { width: 100%; min-width: 0; min-height: 44px; font-size: 0.95rem; }
-    .grid-2, .grid-3, .grid-4, .cross-bar { grid-template-columns: 1fr; }
-    .chart-box { height: 240px; }
-    .desktop-tbl { display: none; }
-    .mobile-cards { display: flex; }
+    .sel { width: 100%; min-width: 0; min-height: 44px; font-size: 15px; }
+    .container { padding: 0 12px 36px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .chart-box { height: 235px; }
   }
-  @media print {
-    .toolbar, .nav-bar, .cons-controls, .mobile-cards { display: none !important; }
-    .desktop-tbl { display: block !important; }
-    body { background: #fff; font-size: 11px; }
-    .card { box-shadow: none; break-inside: avoid; border: 1px solid #cbd5e1; }
-    thead { display: table-header-group; }
-    tr { break-inside: avoid; }
-  }
+  @media print { .toolbar, .nav-btn { display: none !important; } body { background: #fff; } .card { box-shadow: none; break-inside: avoid; } thead { display: table-header-group; } }
 '@
 
 $sharedJsHelpers = @'
 const DIST_NAMES = { zingibar:'زنجبار - أبين', tarim:'تريم - حضرموت', seiyun:'سيئون - حضرموت', marib_alwadi:'مأرب الوادي - مأرب' };
-const PALETTE = ['#205C3B', '#263746', '#D49A32', '#1d4ed8', '#0891b2', '#C34C4C', '#64748b'];
+const PALETTE = ['#2d6a4f', '#2563eb', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#64748b'];
 const CHARTS = {};
 
 if (typeof Chart !== 'undefined') {
-  Chart.defaults.font.family = "'IBM Plex Sans Arabic', 'Tajawal', sans-serif";
-  Chart.defaults.color = '#263746';
+  Chart.defaults.font.family = "'Cairo', 'Segoe UI', Tahoma, sans-serif";
+  Chart.defaults.color = '#1e293b';
 }
 
-function makeChart(id, cfg) {
+function drawChart(id, cfg) {
   const el = document.getElementById(id);
   if (!el || typeof Chart === 'undefined') return;
-  if (CHARTS[id]) { CHARTS[id].destroy(); }
+  if (CHARTS[id]) CHARTS[id].destroy();
   CHARTS[id] = new Chart(el.getContext('2d'), cfg);
+}
+
+function renderDoughnut(id, title, entries, colors) {
+  if (!entries.length) {
+    return `<div class="card"><h3 class="section-title">${title}</h3><p style="color:var(--muted);font-size:13px;">لا توجد بيانات في هذه المرحلة</p></div>`;
+  }
+  setTimeout(() => {
+    const top = entries.slice(0, 6);
+    const total = top.reduce((s, x) => s + x[1], 0) || 1;
+    drawChart(id, {
+      type: 'doughnut',
+      data: {
+        labels: top.map(x => x[0]),
+        datasets: [{ data: top.map(x => x[1]), backgroundColor: colors || PALETTE, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '58%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12, weight: 'bold' } } },
+          tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed} (${Math.round((c.parsed/total)*100)}%)` } }
+        }
+      }
+    });
+  }, 0);
+  return `<div class="card"><h3 class="section-title">${title}</h3><div class="chart-box"><canvas id="${id}"></canvas></div></div>`;
+}
+
+function renderPolar(id, title, entries) {
+  if (!entries.length) {
+    return `<div class="card"><h3 class="section-title">${title}</h3><p style="color:var(--muted);font-size:13px;">لا توجد بيانات في هذه المرحلة</p></div>`;
+  }
+  setTimeout(() => {
+    const top = entries.slice(0, 6);
+    drawChart(id, {
+      type: 'polarArea',
+      data: {
+        labels: top.map(x => x[0]),
+        datasets: [{ data: top.map(x => x[1]), backgroundColor: ['rgba(45,106,79,0.78)','rgba(37,99,235,0.78)','rgba(217,119,6,0.78)','rgba(8,145,178,0.78)','rgba(124,58,237,0.78)','rgba(220,38,38,0.78)'] }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11.5, weight: 'bold' } } } }
+      }
+    });
+  }, 0);
+  return `<div class="card"><h3 class="section-title">${title}</h3><div class="chart-box"><canvas id="${id}"></canvas></div></div>`;
+}
+
+function renderHBars(id, title, entries, color) {
+  if (!entries.length) {
+    return `<div class="card"><h3 class="section-title">${title}</h3><p style="color:var(--muted);font-size:13px;">لا توجد بيانات في هذه المرحلة</p></div>`;
+  }
+  setTimeout(() => {
+    const top = entries.slice(0, 7);
+    drawChart(id, {
+      type: 'bar',
+      data: {
+        labels: top.map(x => x[0]),
+        datasets: [{ label: 'العدد', data: top.map(x => x[1]), backgroundColor: color || '#d97706', borderRadius: 8, barThickness: 18 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } }
+      }
+    });
+  }, 0);
+  return `<div class="card"><h3 class="section-title">${title}</h3><div class="chart-box"><canvas id="${id}"></canvas></div></div>`;
+}
+
+function renderGroupedBar(id, title, items, colorDone) {
+  setTimeout(() => {
+    drawChart(id, {
+      type: 'bar',
+      data: {
+        labels: items.map(x => x.label),
+        datasets: [
+          { label: 'المستهدف', data: items.map(x => x.tgt), backgroundColor: '#cbd5e1', borderRadius: 6 },
+          { label: 'المنجز الفعلي', data: items.map(x => x.done), backgroundColor: colorDone || '#2d6a4f', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }, 0);
+  return `<div class="card"><h3 class="section-title">${title}</h3><div class="chart-box"><canvas id="${id}"></canvas></div></div>`;
 }
 
 function countBy(arr, key) {
@@ -495,25 +542,6 @@ function avgField(arr, key) {
   const vals = arr.map(r => Number(r[key]) || 0).filter(v => v > 0);
   return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : 0;
 }
-function renderCrossComparison(cross, activeMode) {
-  const aPct = cross.agriTgt ? Math.min(100, Math.round((cross.agriDone / cross.agriTgt) * 100)) : 0;
-  const nPct = cross.animalTgt ? Math.min(100, Math.round((cross.animalDone / cross.animalTgt) * 100)) : 0;
-  return `
-    <div class="card" style="border-right:4px solid #205C3B;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>🌱 التدخل الزراعي (المرحلة 1)</strong>
-        <span class="badge b-ok">${aPct}% (${cross.agriDone} / ${cross.agriTgt})</span>
-      </div>
-      <div class="progress-wrap"><div class="progress-bar" style="width:${aPct}%;background:#205C3B"></div></div>
-    </div>
-    <div class="card" style="border-right:4px solid #1d4ed8;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>🐑 التدخل الحيواني (النزول 1)</strong>
-        <span class="badge ${nPct>=85?'b-ok':'b-warn'}">${nPct}% (${cross.animalDone} / ${cross.animalTgt})</span>
-      </div>
-      <div class="progress-wrap"><div class="progress-bar" style="width:${nPct}%;background:#1d4ed8"></div></div>
-    </div>`;
-}
 '@
 
 # ---------------- PAGE 1: AGRICULTURAL (index.html) ----------------
@@ -523,40 +551,27 @@ $agriHtmlTemplate = @'
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة متابعة التدخل الزراعي — مشروع AVCDP</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<title>تقرير التدخل الزراعي — مشروع AVCDP</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>__CSS__</style>
 </head>
 <body>
 <div class="header">
-  <div class="brand-wrap">
-    <div class="brand-logo">AVCDP</div>
-    <div>
-      <h1>مشروع تعزيز سلسلة القيمة الزراعية — لوحة القيادة التنفيذية</h1>
-      <div class="sub">التدخل الزراعي • آخر تحديث: <span id="updatedAt"></span> • العرض الحالي: <strong id="stageBanner"></strong></div>
-    </div>
+  <div>
+    <h1>تقرير التدخل الزراعي — مشروع تعزيز سلسلة القيمة الزراعية (AVCDP)</h1>
+    <div class="sub">آخر تحديث: <span id="updatedAt"></span> | العرض الحالي: <strong id="stageBanner"></strong></div>
   </div>
-</div>
-
-<div class="nav-bar">
-  <div class="nav-tabs">
-    <a class="nav-tab active" href="index.html">🌱 التدخل الزراعي</a>
-    <a class="nav-tab" href="animal.html">🐑 التدخل الحيواني</a>
-    <a class="nav-tab" href="#secDistricts">📍 المديريات والمراحل</a>
-    <a class="nav-tab" href="#secField">📊 المؤشرات الميدانية</a>
-    <a class="nav-tab" href="#secConsultants">👥 متابعة الاستشاريين</a>
-  </div>
-  <div class="nav-actions">
-    <button class="btn-excel" onclick="exportConsultantsXlsx()">📊 تصدير Excel</button>
-    <button class="btn-print" onclick="window.print()">🖨️ طباعة / PDF</button>
+  <div class="nav-links">
+    <a class="nav-btn current" href="index.html">التدخل الزراعي</a>
+    <a class="nav-btn" href="animal.html">التدخل الحيواني</a>
+    <button class="nav-btn" onclick="window.print()">طباعة / PDF</button>
   </div>
 </div>
 
 <div class="toolbar">
   <div class="stage-pills">
-    <span style="font-weight:700;font-size:0.84rem;color:var(--muted);">المرحلة:</span>
+    <span style="font-weight:700;font-size:13px;color:#475569;">المرحلة:</span>
     <button class="pill active" data-stage="1">المرحلة الأولى</button>
     <button class="pill" data-stage="2">المرحلة الثانية</button>
     <button class="pill" data-stage="3">المرحلة الثالثة</button>
@@ -571,54 +586,25 @@ $agriHtmlTemplate = @'
       <option value="marib_alwadi">مأرب الوادي - مأرب</option>
     </select>
     <select id="consSelect" class="sel">
-      <option value="all">-- جميع الاستشاريين --</option>
+      <option value="all">-- اختر الاستشاري (عرض الكل) --</option>
     </select>
   </div>
 </div>
 
 <div class="container">
   <div id="consSpotlight"></div>
-  <div class="cross-bar" id="crossBar"></div>
   <div class="grid-4" id="kpiGrid"></div>
-
-  <div class="grid-2" id="secDistricts">
-    <div class="card"><h3 class="section-title">📍 مقارنة المستهدف والمنجز حسب المديرية</h3><div class="chart-box"><canvas id="chDist"></canvas></div></div>
-    <div class="card"><h3 class="section-title">📈 الإنجاز عبر المراحل الثلاث</h3><div class="chart-box"><canvas id="chStages"></canvas></div></div>
-  </div>
-
-  <div class="grid-2" id="secField">
-    <div class="card"><h3 class="section-title">👥 توزيع المستفيدين وحالة الزراعة</h3><div class="grid-2" style="margin:0;gap:10px;"><div class="chart-box"><canvas id="chGender"></canvas></div><div class="chart-box"><canvas id="chPlanted"></canvas></div></div></div>
-    <div class="card"><h3 class="section-title">🌾 مؤشرات الميدان (<span id="fieldChartTitle"></span>)</h3><div class="chart-box"><canvas id="chFieldDetail"></canvas></div></div>
-  </div>
-
-  <div class="grid-2">
-    <div class="card"><h3 class="section-title">🏆 أداء الاستشاريين (الأقل إنجازاً للمتابعة)</h3><div class="chart-box tall"><canvas id="chConsPerf"></canvas></div></div>
-    <div class="card" id="cropsBox"></div>
-  </div>
-
-  <div class="card" id="secConsultants">
-    <h3 class="section-title">👥 متابعة إنجاز الاستشاريين (التدخل الزراعي) — <span id="tblTitle"></span></h3>
-    <div class="cons-controls">
-      <input id="cSearch" placeholder="🔍 ابحث باسم الاستشاري..." oninput="renderConsTable()" style="flex:1;min-width:190px;" />
-      <select id="cSort" onchange="renderConsTable()">
-        <option value="pct_asc">الأقل إنجازاً أولاً</option>
-        <option value="pct_desc">الأعلى إنجازاً أولاً</option>
-        <option value="name">الترتيب الأبجدي</option>
-      </select>
-      <select id="cStatus" onchange="renderConsTable()">
-        <option value="all">جميع الحالات</option>
-        <option value="ok">مكتمل فقط</option>
-        <option value="no">ناقص فقط</option>
-        <option value="zero">لم يبدأ (0)</option>
-      </select>
-    </div>
-    <div class="table-wrap desktop-tbl">
+  <div class="grid-2" id="chartsRow1"></div>
+  <div class="grid-3" id="chartsRow2"></div>
+  <div class="grid-3" id="chartsRow3"></div>
+  <div class="card">
+    <h3 class="section-title">ملخص إنجاز جميع الاستشاريين (التدخل الزراعي) — <span id="tblTitle"></span></h3>
+    <div class="table-wrap">
       <table>
         <thead><tr><th>اسم الاستشاري</th><th>المديرية</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>النسبة</th><th>الحالة</th></tr></thead>
         <tbody id="consTableBody"></tbody>
       </table>
     </div>
-    <div class="mobile-cards" id="consMobileCards"></div>
   </div>
 </div>
 
@@ -627,60 +613,16 @@ const DATA = __DATA__;
 __HELPERS__
 const STAGE_LABELS = { '1':'المرحلة الأولى', '2':'المرحلة الثانية', '3':'المرحلة الثالثة', 'all':'الإجمالي (جميع المراحل)' };
 let currentStage = '1';
-let latestConsRows = [];
 document.getElementById('updatedAt').textContent = DATA.updatedAt;
-document.getElementById('crossBar').innerHTML = renderCrossComparison(DATA.cross, 'agri');
 
 function populateConsultants() {
   const dist = document.getElementById('distFilter').value;
   const sel = document.getElementById('consSelect');
   const prev = sel.value;
   const list = DATA.targets.filter(t => dist === 'all' || t.dist === dist).sort((a,b) => a.user.localeCompare(b.user, 'ar'));
-  sel.innerHTML = '<option value="all">-- جميع الاستشاريين --</option>' +
+  sel.innerHTML = '<option value="all">-- اختر الاستشاري (عرض الكل) --</option>' +
     list.map(t => `<option value="${t.user}">${t.user} (${DIST_NAMES[t.dist]})</option>`).join('');
   if (list.some(t => t.user === prev)) sel.value = prev;
-}
-
-function renderConsTable() {
-  const q = (document.getElementById('cSearch').value || '').trim().toLowerCase();
-  const sortMode = document.getElementById('cSort').value;
-  const stFilter = document.getElementById('cStatus').value;
-  let list = latestConsRows.filter(x => {
-    if (q && !x.user.toLowerCase().includes(q) && !x.distAr.toLowerCase().includes(q)) return false;
-    if (stFilter === 'ok' && !x.ok) return false;
-    if (stFilter === 'no' && x.ok) return false;
-    if (stFilter === 'zero' && x.done !== 0) return false;
-    return true;
-  });
-  if (sortMode === 'pct_asc') list.sort((a,b) => a.pct - b.pct || b.rem - a.rem);
-  else if (sortMode === 'pct_desc') list.sort((a,b) => b.pct - a.pct || b.done - a.done);
-  else list.sort((a,b) => a.user.localeCompare(b.user, 'ar'));
-
-  document.getElementById('consTableBody').innerHTML = list.map(x => `
-    <tr><td class="right">${x.user}</td><td>${x.distAr}</td><td>${x.tgt}</td><td><strong>${x.done}</strong></td><td>${x.rem}</td><td>${x.pct}%</td>
-    <td><span class="badge ${x.ok?'b-ok':(x.pct>=70?'b-warn':'b-no')}">${x.ok?'مكتمل':(x.done===0?'لم يبدأ':'ناقص')}</span></td></tr>
-  `).join('') || '<tr><td colspan="7">لا توجد نتائج مطابقة</td></tr>';
-
-  document.getElementById('consMobileCards').innerHTML = list.map(x => `
-    <div class="m-card">
-      <div class="m-card-top"><strong>${x.user}</strong><span class="badge ${x.ok?'b-ok':(x.pct>=70?'b-warn':'b-no')}">${x.ok?'مكتمل':(x.done===0?'لم يبدأ':'ناقص')}</span></div>
-      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">${x.distAr}</div>
-      <div style="display:flex;justify-content:space-between;font-size:0.86rem;"><span>المرفوع: <b>${x.done}</b> من ${x.tgt}</span><span><b>${x.pct}%</b> (متبقي: ${x.rem})</span></div>
-      <div class="progress-wrap"><div class="progress-bar" style="width:${x.pct}%;background:${x.ok?'#205C3B':(x.pct>=70?'#D49A32':'#C34C4C')}"></div></div>
-    </div>
-  `).join('') || '<div class="m-card">لا توجد نتائج مطابقة</div>';
-}
-
-function exportConsultantsXlsx() {
-  const data = [['اسم الاستشاري','المديرية','المطلوب','المرفوع','المتبقي','النسبة %','الحالة']];
-  latestConsRows.forEach(x => data.push([x.user, x.distAr, x.tgt, x.done, x.rem, x.pct, x.ok?'مكتمل':'ناقص']));
-  if (typeof XLSX !== 'undefined') {
-    const ws = XLSX.utils.aoa_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    wb.Workbook = { Views: [{ RTL: true }] };
-    XLSX.utils.book_append_sheet(wb, ws, 'الاستشاريون');
-    XLSX.writeFile(wb, `تقرير_المدير_الزراعي_${currentStage}.xlsx`);
-  }
 }
 
 function render() {
@@ -692,6 +634,7 @@ function render() {
 
   const baseRows = DATA.rows.filter(r => (dist === 'all' || r.d === dist) && (cons === 'all' || r.c === cons));
   const filtered = baseRows.filter(r => currentStage === 'all' || String(r.s) === currentStage);
+
   const tgtList = DATA.targets.filter(t => (dist === 'all' || t.dist === dist) && (cons === 'all' || t.user === cons));
   const totalTgt = tgtList.reduce((s, x) => s + x.target * stageMult, 0);
   const pct = totalTgt > 0 ? Math.min(100, Math.round((filtered.length / totalTgt) * 100)) : 0;
@@ -699,98 +642,54 @@ function render() {
 
   if (cons !== 'all') {
     const tObj = DATA.targets.find(t => t.user === cons);
-    const s1 = baseRows.filter(r => r.s === 1).length, s2 = baseRows.filter(r => r.s === 2).length, s3 = baseRows.filter(r => r.s === 3).length;
-    const mkRow = (lbl, done, tgt) => {
-      const rem = tgt - done, ok = rem <= 0;
-      return `<tr><td class="right">${lbl}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'مكتمل':'ناقص'}</span></td></tr>`;
+    const s1 = baseRows.filter(r => r.s === 1).length;
+    const s2 = baseRows.filter(r => r.s === 2).length;
+    const s3 = baseRows.filter(r => r.s === 3).length;
+    const mkStageRow = (lbl, done, tgt) => {
+      const rem = tgt - done; const ok = rem <= 0;
+      return `<tr><td class="right">${lbl}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
     };
     document.getElementById('consSpotlight').innerHTML = `<div class="card cons-box">
-      <h3 class="section-title">تقرير الاستشاري: ${cons} (${DIST_NAMES[tObj.dist]}) — المطلوب: ${tObj.target}</h3>
+      <h3 class="section-title">تقرير الاستشاري: ${cons} (${DIST_NAMES[tObj.dist]}) — المطلوب في كل مرحلة: ${tObj.target}</h3>
       <div class="table-wrap"><table><thead><tr><th>المرحلة</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead>
-      <tbody>${mkRow('المرحلة الأولى', s1, tObj.target)}${mkRow('المرحلة الثانية', s2, tObj.target)}${mkRow('المرحلة الثالثة', s3, tObj.target)}</tbody></table></div></div>`;
+      <tbody>${mkStageRow('المرحلة الأولى', s1, tObj.target)}${mkStageRow('المرحلة الثانية', s2, tObj.target)}${mkStageRow('المرحلة الثالثة', s3, tObj.target)}</tbody></table></div>
+    </div>`;
   } else {
     document.getElementById('consSpotlight').innerHTML = '';
   }
 
   document.getElementById('kpiGrid').innerHTML = `
-    <div class="card kpi-card"><div class="kpi-title">المرفوع الفعلي (${STAGE_LABELS[currentStage]})</div>
-      <div class="kpi-val">${filtered.length.toLocaleString()} <span style="font-size:0.95rem;color:var(--muted)">/ ${totalTgt.toLocaleString()}</span></div>
+    <div class="card"><div class="kpi-title">المرفوع الفعلي (${STAGE_LABELS[currentStage]})</div>
+      <div class="kpi-val">${filtered.length.toLocaleString()} <span style="font-size:15px;color:var(--muted)">/ ${totalTgt.toLocaleString()}</span></div>
       <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
       <div class="kpi-sub">نسبة الإنجاز: <strong>${pct}%</strong> | المتبقي: <strong>${totalTgt - filtered.length}</strong></div></div>
-    <div class="card kpi-card navy"><div class="kpi-title">إجمالي المساحات المزروعة</div>
-      <div class="kpi-val">${Math.round(totalArea).toLocaleString()} <span style="font-size:0.9rem;color:var(--muted)">م²</span></div>
-      <div class="kpi-sub">يعادل <strong>${(totalArea/4200).toFixed(1)}</strong> فدان (متوسط: <strong>${filtered.length?Math.round(totalArea/filtered.length).toLocaleString():0} م²</strong>)</div></div>
-    <div class="card kpi-card warn"><div class="kpi-title">استمارة متابعة غير الزارعين</div>
-      <div class="kpi-val">${DATA.nonPlant.forms} <span style="font-size:0.9rem;color:var(--muted)">/ 40 استشاري</span></div>
+    <div class="card"><div class="kpi-title">إجمالي المساحات المزروعة</div>
+      <div class="kpi-val">${Math.round(totalArea).toLocaleString()} <span style="font-size:14px;color:var(--muted)">م²</span></div>
+      <div class="kpi-sub">يعادل <strong>${(totalArea/4200).toFixed(1)}</strong> فدان (1 فدان = 4,200 م²)</div></div>
+    <div class="card"><div class="kpi-title">استمارة متابعة غير الزارعين</div>
+      <div class="kpi-val">${DATA.nonPlant.forms} <span style="font-size:14px;color:var(--muted)">/ 40 استشاري</span></div>
       <div class="kpi-sub">زرعوا: <strong>${DATA.nonPlant.planted}</strong> من ${DATA.nonPlant.total} (${DATA.nonPlant.total?((DATA.nonPlant.planted/DATA.nonPlant.total)*100).toFixed(1):0}%)</div></div>
-    <div class="card kpi-card danger"><div class="kpi-title">متوسط العمر ومستهدف الوثيقة</div>
-      <div class="kpi-val">${avgField(filtered, 'age') || '-'} <span style="font-size:0.9rem;color:var(--muted)">سنة</span></div>
-      <div class="kpi-sub">مستهدف الوثيقة: <strong>500 حبوب / 610 خضار / 600 أعلاف</strong></div></div>
+    <div class="card"><div class="kpi-title">متوسط العمر والمساحة للمستفيد</div>
+      <div class="kpi-val">${avgField(filtered, 'age') || '-'} <span style="font-size:14px;color:var(--muted)">سنة</span></div>
+      <div class="kpi-sub">متوسط المساحة: <strong>${filtered.length ? Math.round(totalArea / filtered.length).toLocaleString() : 0} م²</strong> | مستهدف الوثيقة: <strong>500 حبوب / 610 خضار</strong></div></div>
   `;
 
-  // Chart 1: District Grouped Bar
   const distKeys = dist === 'all' ? ['zingibar', 'tarim', 'seiyun', 'marib_alwadi'] : [dist];
-  const distDone = distKeys.map(dk => DATA.rows.filter(r => r.d === dk && (cons==='all'||r.c===cons) && (currentStage==='all'||String(r.s)===currentStage)).length);
-  const distTgt  = distKeys.map(dk => DATA.targets.filter(t => t.dist === dk && (cons==='all'||t.user===cons)).reduce((s,x)=>s+x.target*stageMult, 0));
-  makeChart('chDist', {
-    type: 'bar',
-    data: {
-      labels: distKeys.map(k => DIST_NAMES[k]),
-      datasets: [
-        { label: 'المستهدف', data: distTgt, backgroundColor: '#cbd5e1', borderRadius: 6 },
-        { label: 'المرفوع الفعلي', data: distDone, backgroundColor: '#205C3B', borderRadius: 6 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
-  });
-
-  // Chart 2: Stages Bar
+  const distItems = distKeys.map(dk => ({
+    label: DIST_NAMES[dk],
+    done: DATA.rows.filter(r => r.d === dk && (cons==='all'||r.c===cons) && (currentStage==='all'||String(r.s)===currentStage)).length,
+    tgt: DATA.targets.filter(t => t.dist === dk && (cons==='all'||t.user===cons)).reduce((s,x)=>s+x.target*stageMult, 0)
+  }));
   const stageBaseTgt = tgtList.reduce((s,x)=>s+x.target, 0);
-  makeChart('chStages', {
-    type: 'bar',
-    data: {
-      labels: ['المرحلة الأولى', 'المرحلة الثانية', 'المرحلة الثالثة'],
-      datasets: [
-        { label: 'المستهدف', data: [stageBaseTgt, stageBaseTgt, stageBaseTgt], backgroundColor: '#e2e8f0', borderRadius: 6 },
-        { label: 'المرفوع', data: [1,2,3].map(st => baseRows.filter(r => r.s === st).length), backgroundColor: ['#205C3B','#D49A32','#263746'], borderRadius: 6 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-  });
+  const stageItems = [1,2,3].map(st => ({
+    label: STAGE_LABELS[String(st)],
+    done: baseRows.filter(r => r.s === st).length,
+    tgt: stageBaseTgt
+  }));
+  document.getElementById('chartsRow1').innerHTML =
+    renderGroupedBar('chDist', 'المستهدف مقابل المنجز حسب المديرية (' + STAGE_LABELS[currentStage] + ')', distItems, '#2d6a4f') +
+    renderGroupedBar('chStages', 'مقارنة الإنجاز عبر المراحل الثلاث', stageItems, '#2563eb');
 
-  // Chart 3 & 4: Gender & Planting Doughnuts
-  const gEnt = countBy(filtered, 'g').slice(0, 5);
-  makeChart('chGender', {
-    type: 'doughnut',
-    data: { labels: gEnt.map(x=>x[0]), datasets: [{ data: gEnt.map(x=>x[1]), backgroundColor: ['#205C3B','#D49A32','#64748b'] }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'الجنس' }, legend: { position: 'bottom' } } }
-  });
-  const pEnt = countBy(filtered, 'pl').slice(0, 5);
-  makeChart('chPlanted', {
-    type: 'doughnut',
-    data: { labels: pEnt.map(x=>x[0]), datasets: [{ data: pEnt.map(x=>x[1]), backgroundColor: ['#2E7D52','#C34C4C','#D49A32'] }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'هل زرع؟' }, legend: { position: 'bottom' } } }
-  });
-
-  // Chart 5: Stage-specific field detail
-  let fEntries = [];
-  if (currentStage === '2') {
-    document.getElementById('fieldChartTitle').textContent = 'المرحلة 2: الآفات والتسميد والري';
-    fEntries = countBy(filtered, 'pst').concat(countBy(filtered, 'ft')).concat(countBy(filtered, 'irr')).slice(0, 8);
-  } else if (currentStage === '3') {
-    document.getElementById('fieldChartTitle').textContent = 'المرحلة 3: التدخل وأسباب عدم الزراعة';
-    fEntries = countBy(filtered, 'it').concat(countBy(filtered, 'npr')).slice(0, 8);
-  } else {
-    document.getElementById('fieldChartTitle').textContent = 'التدخل والجاهزية والتربة';
-    fEntries = countBy(filtered, 'it').concat(countBy(filtered, 'rd')).concat(countBy(filtered, 'sl')).slice(0, 8);
-  }
-  makeChart('chFieldDetail', {
-    type: 'bar',
-    data: { labels: fEntries.map(x=>x[0]), datasets: [{ label: 'العدد', data: fEntries.map(x=>x[1]), backgroundColor: '#D49A32', borderRadius: 6 }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-  });
-
-  // Crops + Harvest Summary Table
   const cropAgg = {};
   for (const r of filtered) {
     if (!r.cr) continue;
@@ -801,31 +700,42 @@ function render() {
   }
   const cropHtml = Object.entries(cropAgg).sort((a,b)=>b[1].cnt-a[1].cnt)
     .map(([k,v]) => `<tr><td class="right">${k}</td><td>${v.cnt}</td><td><strong>${Number(v.qty.toFixed(2)).toLocaleString()}</strong></td></tr>`).join('');
-  const sumHQ = filtered.reduce((s,r)=>s+(r.hq||0),0), sumHR = filtered.reduce((s,r)=>s+(r.hr||0),0);
-  document.getElementById('cropsBox').innerHTML = `
-    <h3 class="section-title">🌾 الأصناف المستلمة ${currentStage==='3'?'والحصاد':''}</h3>
-    ${currentStage==='3'?`<ul class="stat-list" style="margin-bottom:10px;"><li><span>إجمالي كمية الحصاد</span><strong>${sumHQ.toLocaleString()} كجم</strong></li><li><span>إجمالي عائد الحصاد</span><strong>${sumHR.toLocaleString()} ريال</strong></li></ul>`:''}
-    <div class="table-wrap" style="max-height:270px;"><table><thead><tr><th>الصنف</th><th>العدد</th><th>الكمية</th></tr></thead><tbody>${cropHtml || '<tr><td colspan="3">لا توجد بيانات</td></tr>'}</tbody></table></div>`;
 
-  // Build Consultant Performance Rows + Chart
-  latestConsRows = tgtList.map(t => {
+  document.getElementById('chartsRow2').innerHTML =
+    renderDoughnut('chGender', 'توزيع المستفيدين حسب الجنس', countBy(filtered, 'g'), ['#2d6a4f','#d97706','#64748b']) +
+    renderDoughnut('chPlanted', 'هل قام المزارع بالزراعة؟', countBy(filtered, 'pl'), ['#2d6a4f','#dc2626','#d97706']) +
+    `<div class="card"><h3 class="section-title">الأصناف والكميات المستلمة</h3><div class="table-wrap" style="max-height:260px;">
+      <table><thead><tr><th>الصنف</th><th>العدد</th><th>الكمية</th></tr></thead><tbody>${cropHtml || '<tr><td colspan="3">لا توجد بيانات</td></tr>'}</tbody></table></div></div>`;
+
+  if (currentStage === '2') {
+    document.getElementById('chartsRow3').innerHTML =
+      renderDoughnut('chPst', 'المرحلة الثانية: هل توجد آفات؟', countBy(filtered, 'pst'), ['#dc2626','#2d6a4f','#d97706']) +
+      renderPolar('chFert', 'المرحلة الثانية: التسميد ونوع السماد', countBy(filtered, 'ft').length ? countBy(filtered, 'ft') : countBy(filtered, 'frt')) +
+      renderHBars('chIrr', 'المرحلة الثانية: الري وطرق المكافحة والحشائش', countBy(filtered, 'irr').concat(countMultiBy(filtered, 'pm')).concat(countBy(filtered, 'wd')), '#d97706');
+  } else if (currentStage === '3') {
+    const sumHQ = filtered.reduce((s,r)=>s+(r.hq||0),0);
+    const sumHR = filtered.reduce((s,r)=>s+(r.hr||0),0);
+    document.getElementById('chartsRow3').innerHTML =
+      renderDoughnut('chIt', 'نوع التدخل (حبوب / خضروات)', countBy(filtered, 'it'), ['#2d6a4f','#2563eb','#d97706']) +
+      `<div class="card"><h3 class="section-title">بيانات الحصاد والعائد (المرحلة الثالثة)</h3>
+        <ul class="stat-list">
+          <li><span>إجمالي كمية الحصاد</span><strong>${sumHQ.toLocaleString()} كجم</strong></li>
+          <li><span>إجمالي العائد من الحصاد</span><strong>${sumHR.toLocaleString()} ريال</strong></li>
+        </ul></div>` +
+      renderHBars('chNpr', 'أسباب عدم الزراعة (إن وجدت)', countBy(filtered, 'npr'), '#d97706');
+  } else {
+    document.getElementById('chartsRow3').innerHTML =
+      renderDoughnut('chIt', 'نوع التدخل (حبوب / خضروات)', countBy(filtered, 'it'), ['#2d6a4f','#2563eb','#d97706']) +
+      renderPolar('chReady', 'جاهزية الموقع', countBy(filtered, 'rd')) +
+      renderPolar('chSoil', 'نوع التربة', countBy(filtered, 'sl'));
+  }
+
+  document.getElementById('consTableBody').innerHTML = tgtList.map(t => {
     const done = filtered.filter(r => r.c === t.user && r.d === t.dist).length;
-    const tgt = t.target * stageMult, rem = tgt - done, ok = rem <= 0;
+    const tgt = t.target * stageMult; const rem = tgt - done; const ok = rem <= 0;
     const p = tgt > 0 ? Math.min(100, Math.round((done/tgt)*100)) : 0;
-    return { user: t.user, distAr: DIST_NAMES[t.dist], tgt, done, rem, pct: p, ok };
-  });
-
-  const low12 = [...latestConsRows].sort((a,b)=>a.pct-b.pct).slice(0, 12);
-  makeChart('chConsPerf', {
-    type: 'bar',
-    data: {
-      labels: low12.map(x => x.user),
-      datasets: [{ label: 'نسبة الإنجاز %', data: low12.map(x => x.pct), backgroundColor: low12.map(x => x.ok ? '#205C3B' : (x.pct>=70 ? '#D49A32' : '#C34C4C')), borderRadius: 6 }]
-    },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { max: 100, beginAtZero: true } }, plugins: { legend: { display: false } } }
-  });
-
-  renderConsTable();
+    return `<tr><td class="right">${t.user}</td><td>${DIST_NAMES[t.dist]}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td>${p}%</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
+  }).join('');
 }
 
 document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => {
@@ -847,44 +757,31 @@ $animalHtmlTemplate = @'
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة متابعة التدخل الحيواني — مشروع AVCDP</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<title>تقرير التدخل الحيواني — مشروع AVCDP</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>__CSS__</style>
 </head>
 <body>
-<div class="header">
-  <div class="brand-wrap">
-    <div class="brand-logo">AVCDP</div>
-    <div>
-      <h1>مشروع تعزيز سلسلة القيمة الزراعية — لوحة القيادة التنفيذية</h1>
-      <div class="sub">التدخل الحيواني • آخر تحديث: <span id="updatedAt"></span> • العرض الحالي: <strong id="stageBanner"></strong></div>
-    </div>
+<div class="header animal-hdr">
+  <div>
+    <h1>تقرير التدخل الحيواني — مشروع تعزيز سلسلة القيمة الزراعية (AVCDP)</h1>
+    <div class="sub">آخر تحديث: <span id="updatedAt"></span> | العرض الحالي: <strong id="stageBanner"></strong></div>
   </div>
-</div>
-
-<div class="nav-bar">
-  <div class="nav-tabs">
-    <a class="nav-tab" href="index.html">🌱 التدخل الزراعي</a>
-    <a class="nav-tab active" href="animal.html">🐑 التدخل الحيواني</a>
-    <a class="nav-tab" href="#secDistricts">📍 المديريات والنزولات</a>
-    <a class="nav-tab" href="#secField">📊 المؤشرات الميدانية</a>
-    <a class="nav-tab" href="#secConsultants">👥 متابعة الاستشاريين</a>
-  </div>
-  <div class="nav-actions">
-    <button class="btn-excel" onclick="exportConsultantsXlsx()">📊 تصدير Excel</button>
-    <button class="btn-print" onclick="window.print()">🖨️ طباعة / PDF</button>
+  <div class="nav-links">
+    <a class="nav-btn" href="index.html">التدخل الزراعي</a>
+    <a class="nav-btn current" href="animal.html">التدخل الحيواني</a>
+    <button class="nav-btn" onclick="window.print()">طباعة / PDF</button>
   </div>
 </div>
 
 <div class="toolbar">
   <div class="stage-pills">
-    <span style="font-weight:700;font-size:0.84rem;color:var(--muted);">النزول:</span>
-    <button class="pill active" data-stage="1">النزول الأول</button>
-    <button class="pill" data-stage="2">النزول الثاني</button>
-    <button class="pill" data-stage="3">النزول الثالث</button>
-    <button class="pill" data-stage="all">الإجمالي (3 نزولات)</button>
+    <span style="font-weight:700;font-size:13px;color:#475569;">النزول:</span>
+    <button class="pill animal-act active" data-stage="1">النزول الأول</button>
+    <button class="pill animal-act" data-stage="2">النزول الثاني</button>
+    <button class="pill animal-act" data-stage="3">النزول الثالث</button>
+    <button class="pill animal-act" data-stage="all">الإجمالي (3 نزولات)</button>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;width:auto;">
     <select id="distFilter" class="sel">
@@ -895,54 +792,25 @@ $animalHtmlTemplate = @'
       <option value="marib_alwadi">مأرب الوادي - مأرب</option>
     </select>
     <select id="consSelect" class="sel">
-      <option value="all">-- جميع الاستشاريين --</option>
+      <option value="all">-- اختر الاستشاري (عرض الكل) --</option>
     </select>
   </div>
 </div>
 
 <div class="container">
   <div id="consSpotlight"></div>
-  <div class="cross-bar" id="crossBar"></div>
   <div class="grid-4" id="kpiGrid"></div>
-
-  <div class="grid-2" id="secDistricts">
-    <div class="card"><h3 class="section-title">📍 مقارنة المستهدف والمنجز حسب المديرية</h3><div class="chart-box"><canvas id="chDist"></canvas></div></div>
-    <div class="card"><h3 class="section-title">📈 الإنجاز عبر النزولات الثلاثة</h3><div class="chart-box"><canvas id="chStages"></canvas></div></div>
-  </div>
-
-  <div class="grid-2" id="secField">
-    <div class="card"><h3 class="section-title">🐑 توزيع المستفيدين ونوع التدخل</h3><div class="grid-2" style="margin:0;gap:10px;"><div class="chart-box"><canvas id="chGender"></canvas></div><div class="chart-box"><canvas id="chType"></canvas></div></div></div>
-    <div class="card"><h3 class="section-title">🌾 المدخلات المستلمة وأنواع الأعلاف</h3><div class="chart-box"><canvas id="chInputs"></canvas></div></div>
-  </div>
-
-  <div class="grid-2">
-    <div class="card"><h3 class="section-title">🏆 أداء الاستشاريين (الأقل إنجازاً للمتابعة)</h3><div class="chart-box tall"><canvas id="chConsPerf"></canvas></div></div>
-    <div class="card" id="herdStatsBox"></div>
-  </div>
-
-  <div class="card" id="secConsultants">
-    <h3 class="section-title">👥 متابعة إنجاز الاستشاريين (التدخل الحيواني) — <span id="tblTitle"></span></h3>
-    <div class="cons-controls">
-      <input id="cSearch" placeholder="🔍 ابحث باسم الاستشاري..." oninput="renderConsTable()" style="flex:1;min-width:190px;" />
-      <select id="cSort" onchange="renderConsTable()">
-        <option value="pct_asc">الأقل إنجازاً أولاً</option>
-        <option value="pct_desc">الأعلى إنجازاً أولاً</option>
-        <option value="name">الترتيب الأبجدي</option>
-      </select>
-      <select id="cStatus" onchange="renderConsTable()">
-        <option value="all">جميع الحالات</option>
-        <option value="ok">مكتمل فقط</option>
-        <option value="no">ناقص فقط</option>
-        <option value="zero">لم يبدأ (0)</option>
-      </select>
-    </div>
-    <div class="table-wrap desktop-tbl">
+  <div class="grid-2" id="chartsRow1"></div>
+  <div class="grid-3" id="chartsRow2"></div>
+  <div class="grid-2" id="chartsRow3"></div>
+  <div class="card">
+    <h3 class="section-title" style="color:var(--accent)">ملخص إنجاز جميع الاستشاريين (التدخل الحيواني) — <span id="tblTitle"></span></h3>
+    <div class="table-wrap">
       <table>
         <thead><tr><th>اسم الاستشاري</th><th>المديرية</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>النسبة</th><th>الحالة</th></tr></thead>
         <tbody id="consTableBody"></tbody>
       </table>
     </div>
-    <div class="mobile-cards" id="consMobileCards"></div>
   </div>
 </div>
 
@@ -951,60 +819,16 @@ const DATA = __DATA__;
 __HELPERS__
 const STAGE_LABELS = { '1':'النزول الأول', '2':'النزول الثاني', '3':'النزول الثالث', 'all':'الإجمالي (جميع النزولات)' };
 let currentStage = '1';
-let latestConsRows = [];
 document.getElementById('updatedAt').textContent = DATA.updatedAt;
-document.getElementById('crossBar').innerHTML = renderCrossComparison(DATA.cross, 'animal');
 
 function populateConsultants() {
   const dist = document.getElementById('distFilter').value;
   const sel = document.getElementById('consSelect');
   const prev = sel.value;
   const list = DATA.targets.filter(t => dist === 'all' || t.dist === dist).sort((a,b) => a.user.localeCompare(b.user, 'ar'));
-  sel.innerHTML = '<option value="all">-- جميع الاستشاريين --</option>' +
+  sel.innerHTML = '<option value="all">-- اختر الاستشاري (عرض الكل) --</option>' +
     list.map(t => `<option value="${t.user}">${t.user} (${DIST_NAMES[t.dist]})</option>`).join('');
   if (list.some(t => t.user === prev)) sel.value = prev;
-}
-
-function renderConsTable() {
-  const q = (document.getElementById('cSearch').value || '').trim().toLowerCase();
-  const sortMode = document.getElementById('cSort').value;
-  const stFilter = document.getElementById('cStatus').value;
-  let list = latestConsRows.filter(x => {
-    if (q && !x.user.toLowerCase().includes(q) && !x.distAr.toLowerCase().includes(q)) return false;
-    if (stFilter === 'ok' && !x.ok) return false;
-    if (stFilter === 'no' && x.ok) return false;
-    if (stFilter === 'zero' && x.done !== 0) return false;
-    return true;
-  });
-  if (sortMode === 'pct_asc') list.sort((a,b) => a.pct - b.pct || b.rem - a.rem);
-  else if (sortMode === 'pct_desc') list.sort((a,b) => b.pct - a.pct || b.done - a.done);
-  else list.sort((a,b) => a.user.localeCompare(b.user, 'ar'));
-
-  document.getElementById('consTableBody').innerHTML = list.map(x => `
-    <tr><td class="right">${x.user}</td><td>${x.distAr}</td><td>${x.tgt}</td><td><strong>${x.done}</strong></td><td>${x.rem}</td><td>${x.pct}%</td>
-    <td><span class="badge ${x.ok?'b-ok':(x.pct>=70?'b-warn':'b-no')}">${x.ok?'مكتمل':(x.done===0?'لم يبدأ':'ناقص')}</span></td></tr>
-  `).join('') || '<tr><td colspan="7">لا توجد نتائج مطابقة</td></tr>';
-
-  document.getElementById('consMobileCards').innerHTML = list.map(x => `
-    <div class="m-card">
-      <div class="m-card-top"><strong>${x.user}</strong><span class="badge ${x.ok?'b-ok':(x.pct>=70?'b-warn':'b-no')}">${x.ok?'مكتمل':(x.done===0?'لم يبدأ':'ناقص')}</span></div>
-      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">${x.distAr}</div>
-      <div style="display:flex;justify-content:space-between;font-size:0.86rem;"><span>المرفوع: <b>${x.done}</b> من ${x.tgt}</span><span><b>${x.pct}%</b> (متبقي: ${x.rem})</span></div>
-      <div class="progress-wrap"><div class="progress-bar" style="width:${x.pct}%;background:${x.ok?'#205C3B':(x.pct>=70?'#D49A32':'#C34C4C')}"></div></div>
-    </div>
-  `).join('') || '<div class="m-card">لا توجد نتائج مطابقة</div>';
-}
-
-function exportConsultantsXlsx() {
-  const data = [['اسم الاستشاري','المديرية','المطلوب','المرفوع','المتبقي','النسبة %','الحالة']];
-  latestConsRows.forEach(x => data.push([x.user, x.distAr, x.tgt, x.done, x.rem, x.pct, x.ok?'مكتمل':'ناقص']));
-  if (typeof XLSX !== 'undefined') {
-    const ws = XLSX.utils.aoa_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    wb.Workbook = { Views: [{ RTL: true }] };
-    XLSX.utils.book_append_sheet(wb, ws, 'الاستشاريون');
-    XLSX.writeFile(wb, `تقرير_المدير_الحيواني_${currentStage}.xlsx`);
-  }
 }
 
 function render() {
@@ -1016,122 +840,91 @@ function render() {
 
   const baseRows = DATA.rows.filter(r => (dist === 'all' || r.d === dist) && (cons === 'all' || r.c === cons));
   const filtered = baseRows.filter(r => currentStage === 'all' || String(r.s) === currentStage);
+
   const tgtList = DATA.targets.filter(t => (dist === 'all' || t.dist === dist) && (cons === 'all' || t.user === cons));
   const totalTgt = tgtList.reduce((s, x) => s + x.target * stageMult, 0);
   const pct = totalTgt > 0 ? Math.min(100, Math.round((filtered.length / totalTgt) * 100)) : 0;
 
   if (cons !== 'all') {
     const tObj = DATA.targets.find(t => t.user === cons);
-    const n1 = baseRows.filter(r => r.s === 1).length, n2 = baseRows.filter(r => r.s === 2).length, n3 = baseRows.filter(r => r.s === 3).length;
+    const n1 = baseRows.filter(r => r.s === 1).length;
+    const n2 = baseRows.filter(r => r.s === 2).length;
+    const n3 = baseRows.filter(r => r.s === 3).length;
     const mkRow = (lbl, done, tgt) => {
-      const rem = tgt - done, ok = rem <= 0;
-      return `<tr><td class="right">${lbl}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'مكتمل':'ناقص'}</span></td></tr>`;
+      const rem = tgt - done; const ok = rem <= 0;
+      return `<tr><td class="right">${lbl}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
     };
-    document.getElementById('consSpotlight').innerHTML = `<div class="card cons-box">
-      <h3 class="section-title">تقرير الاستشاري: ${cons} (${DIST_NAMES[tObj.dist]}) — المطلوب: ${tObj.target}</h3>
+    document.getElementById('consSpotlight').innerHTML = `<div class="card cons-box animal-box">
+      <h3 class="section-title" style="color:var(--accent)">تقرير الاستشاري: ${cons} (${DIST_NAMES[tObj.dist]}) — المطلوب في كل نزول: ${tObj.target}</h3>
       <div class="table-wrap"><table><thead><tr><th>النزول</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead>
-      <tbody>${mkRow('النزول الأول', n1, tObj.target)}${mkRow('النزول الثاني', n2, tObj.target)}${mkRow('النزول الثالث', n3, tObj.target)}</tbody></table></div></div>`;
+      <tbody>${mkRow('النزول الأول', n1, tObj.target)}${mkRow('النزول الثاني', n2, tObj.target)}${mkRow('النزول الثالث', n3, tObj.target)}</tbody></table></div>
+    </div>`;
   } else {
     document.getElementById('consSpotlight').innerHTML = '';
   }
 
-  const sumBuy = filtered.reduce((s,r)=>s+(r.sb||0),0), sumStart = filtered.reduce((s,r)=>s+(r.ss||0),0);
-  const sumNewborn = filtered.reduce((s,r)=>s+(r.nb||0),0), sumMilk = filtered.reduce((s,r)=>s+(r.mk||0),0);
-  const sumDead = filtered.reduce((s,r)=>s+(r.sd1||0)+(r.sd2||0),0), sumWorkers = filtered.reduce((s,r)=>s+(r.wk||0),0);
+  const sumBuy = filtered.reduce((s,r)=>s+(r.sb||0),0);
+  const sumStart = filtered.reduce((s,r)=>s+(r.ss||0),0);
+  const sumNewborn = filtered.reduce((s,r)=>s+(r.nb||0),0);
+  const sumMilk = filtered.reduce((s,r)=>s+(r.mk||0),0);
+  const sumDead = filtered.reduce((s,r)=>s+(r.sd1||0)+(r.sd2||0),0);
+  const sumWorkers = filtered.reduce((s,r)=>s+(r.wk||0),0);
 
   document.getElementById('kpiGrid').innerHTML = `
-    <div class="card kpi-card"><div class="kpi-title">المرفوع الفعلي (${STAGE_LABELS[currentStage]})</div>
-      <div class="kpi-val">${filtered.length.toLocaleString()} <span style="font-size:0.95rem;color:var(--muted)">/ ${totalTgt.toLocaleString()}</span></div>
-      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div class="card"><div class="kpi-title">المرفوع الفعلي (${STAGE_LABELS[currentStage]})</div>
+      <div class="kpi-val" style="color:var(--accent)">${filtered.length.toLocaleString()} <span style="font-size:15px;color:var(--muted)">/ ${totalTgt.toLocaleString()}</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;background:var(--accent)"></div></div>
       <div class="kpi-sub">نسبة الإنجاز: <strong>${pct}%</strong> | المتبقي: <strong>${totalTgt - filtered.length}</strong></div></div>
-    <div class="card kpi-card navy"><div class="kpi-title">إجمالي الأغنام (شراء + بدء النشاط)</div>
-      <div class="kpi-val">${(sumBuy + sumStart).toLocaleString()} <span style="font-size:0.9rem;color:var(--muted)">رأس</span></div>
+    <div class="card"><div class="kpi-title">إجمالي الأغنام (شراء + بدء النشاط)</div>
+      <div class="kpi-val">${(sumBuy + sumStart).toLocaleString()} <span style="font-size:14px;color:var(--muted)">رأس</span></div>
       <div class="kpi-sub">شراء (تسمين): <strong>${sumBuy.toLocaleString()}</strong> | تربية: <strong>${sumStart.toLocaleString()}</strong></div></div>
-    <div class="card kpi-card warn"><div class="kpi-title">المواليد الجديدة وإنتاج الألبان</div>
-      <div class="kpi-val">${sumNewborn.toLocaleString()} <span style="font-size:0.9rem;color:var(--muted)">مولود</span></div>
-      <div class="kpi-sub">الألبان: <strong>${sumMilk.toLocaleString()} لتر</strong> | النافق: <strong style="color:var(--danger)">${sumDead}</strong></div></div>
-    <div class="card kpi-card danger"><div class="kpi-title">العمالة والأعلاف ومتوسط العمر</div>
-      <div class="kpi-val">${sumWorkers.toLocaleString()} <span style="font-size:0.9rem;color:var(--muted)">عامل</span></div>
-      <div class="kpi-sub">متوسط العمر: <strong>${avgField(filtered,'age')||'-'} سنة</strong> | تقارير الأعلاف: <strong>${DATA.feed.forms}</strong></div></div>
+    <div class="card"><div class="kpi-title">المواليد الجديدة وإنتاج الألبان</div>
+      <div class="kpi-val" style="color:var(--green-fg)">${sumNewborn.toLocaleString()} <span style="font-size:14px;color:var(--muted)">مولود</span></div>
+      <div class="kpi-sub">إنتاج الألبان: <strong>${sumMilk.toLocaleString()} لتر</strong> | النافق: <strong style="color:var(--red-fg)">${sumDead}</strong></div></div>
+    <div class="card"><div class="kpi-title">العمالة والأعلاف ومستهدف الوثيقة</div>
+      <div class="kpi-val">${sumWorkers.toLocaleString()} <span style="font-size:14px;color:var(--muted)">عامل</span></div>
+      <div class="kpi-sub">متوسط العمر: <strong>${avgField(filtered, 'age') || '-'} سنة</strong> | استمارة الأعلاف: <strong>${DATA.feed.forms} تقرير</strong></div></div>
   `;
 
   const distKeys = dist === 'all' ? ['zingibar', 'tarim', 'seiyun', 'marib_alwadi'] : [dist];
-  const distDone = distKeys.map(dk => DATA.rows.filter(r => r.d === dk && (cons==='all'||r.c===cons) && (currentStage==='all'||String(r.s)===currentStage)).length);
-  const distTgt  = distKeys.map(dk => DATA.targets.filter(t => t.dist === dk && (cons==='all'||t.user===cons)).reduce((s,x)=>s+x.target*stageMult, 0));
-  makeChart('chDist', {
-    type: 'bar',
-    data: {
-      labels: distKeys.map(k => DIST_NAMES[k]),
-      datasets: [
-        { label: 'المستهدف', data: distTgt, backgroundColor: '#cbd5e1', borderRadius: 6 },
-        { label: 'المرفوع الفعلي', data: distDone, backgroundColor: '#1d4ed8', borderRadius: 6 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-  });
-
+  const distItems = distKeys.map(dk => ({
+    label: DIST_NAMES[dk],
+    done: DATA.rows.filter(r => r.d === dk && (cons==='all'||r.c===cons) && (currentStage==='all'||String(r.s)===currentStage)).length,
+    tgt: DATA.targets.filter(t => t.dist === dk && (cons==='all'||t.user===cons)).reduce((s,x)=>s+x.target*stageMult, 0)
+  }));
   const stageBaseTgt = tgtList.reduce((s,x)=>s+x.target, 0);
-  makeChart('chStages', {
-    type: 'bar',
-    data: {
-      labels: ['النزول الأول', 'النزول الثاني', 'النزول الثالث'],
-      datasets: [
-        { label: 'المستهدف', data: [stageBaseTgt, stageBaseTgt, stageBaseTgt], backgroundColor: '#e2e8f0', borderRadius: 6 },
-        { label: 'المرفوع', data: [1,2,3].map(st => baseRows.filter(r => r.s === st).length), backgroundColor: ['#1d4ed8','#D49A32','#205C3B'], borderRadius: 6 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-  });
+  const stageItems = [1,2,3].map(st => ({
+    label: STAGE_LABELS[String(st)],
+    done: baseRows.filter(r => r.s === st).length,
+    tgt: stageBaseTgt
+  }));
+  document.getElementById('chartsRow1').innerHTML =
+    renderGroupedBar('chDist', 'المستهدف مقابل المنجز حسب المديرية (' + STAGE_LABELS[currentStage] + ')', distItems, '#2563eb') +
+    renderGroupedBar('chStages', 'مقارنة الإنجاز عبر النزولات الثلاثة', stageItems, '#2d6a4f');
 
-  const gEnt = countBy(filtered, 'g').slice(0, 5);
-  makeChart('chGender', {
-    type: 'doughnut',
-    data: { labels: gEnt.map(x=>x[0]), datasets: [{ data: gEnt.map(x=>x[1]), backgroundColor: ['#205C3B','#D49A32','#64748b'] }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'الجنس' }, legend: { position: 'bottom' } } }
-  });
-  const tEnt = countBy(filtered, 'it').slice(0, 5);
-  makeChart('chType', {
-    type: 'doughnut',
-    data: { labels: tEnt.map(x=>x[0]), datasets: [{ data: tEnt.map(x=>x[1]), backgroundColor: ['#1d4ed8','#205C3B','#D49A32'] }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'نوع التدخل' }, legend: { position: 'bottom' } } }
-  });
+  document.getElementById('chartsRow2').innerHTML =
+    renderDoughnut('chGender', 'توزيع المستفيدين حسب الجنس', countBy(filtered, 'g'), ['#2563eb','#d97706','#64748b']) +
+    renderDoughnut('chType', 'نوع التدخل (تسمين / تربية)', countBy(filtered, 'it'), ['#2d6a4f','#2563eb','#d97706']) +
+    renderPolar('chDis', 'الحالات المرضية في القطيع', countBy(filtered, 'dis'));
 
-  const inpEnt = countMultiBy(filtered, 'inp').concat(countMultiBy(filtered, 'ft')).slice(0, 8);
-  makeChart('chInputs', {
-    type: 'bar',
-    data: { labels: inpEnt.map(x=>x[0]), datasets: [{ label: 'العدد', data: inpEnt.map(x=>x[1]), backgroundColor: '#1d4ed8', borderRadius: 6 }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-  });
+  document.getElementById('chartsRow3').innerHTML =
+    renderHBars('chInp', 'المدخلات المستلمة وأنواع الأعلاف', countMultiBy(filtered, 'inp').concat(countMultiBy(filtered, 'ft')), '#2563eb') +
+    `<div class="card"><h3 class="section-title" style="color:var(--accent)">مؤشرات القطيع والأسعار والعائد</h3>
+      <ul class="stat-list">
+        <li><span>أغنام عند الشراء / البدء</span><strong>${sumBuy.toLocaleString()} / ${sumStart.toLocaleString()} رأس</strong></li>
+        <li><span>المواليد الجديدة / النافق</span><strong><span style="color:var(--green-fg)">${sumNewborn}</span> / <span style="color:var(--red-fg)">${sumDead}</span> رأس</strong></li>
+        <li><span>كمية الألبان المنتجة</span><strong>${sumMilk.toLocaleString()} لتر</strong></li>
+        <li><span>متوسط سعر الشراء / البيع</span><strong>${avgField(filtered,'bp').toLocaleString()} / ${avgField(filtered,'sp').toLocaleString()} ريال</strong></li>
+        <li><span>متوسط العائد قبل / بعد التدخل</span><strong>${avgField(filtered,'rb').toLocaleString()} / ${avgField(filtered,'ra').toLocaleString()} ريال</strong></li>
+        <li><span>متوسط العمر / إجمالي العمالة</span><strong>${avgField(filtered,'age') || '-'} سنة / ${sumWorkers.toLocaleString()} عامل</strong></li>
+      </ul></div>`;
 
-  document.getElementById('herdStatsBox').innerHTML = `
-    <h3 class="section-title">📊 مؤشرات القطيع والأسعار والعائد</h3>
-    <ul class="stat-list">
-      <li><span>أغنام عند الشراء / البدء</span><strong>${sumBuy.toLocaleString()} / ${sumStart.toLocaleString()} رأس</strong></li>
-      <li><span>المواليد الجديدة / النافق</span><strong><span style="color:#205C3B">${sumNewborn}</span> / <span style="color:#C34C4C">${sumDead}</span> رأس</strong></li>
-      <li><span>كمية الألبان المنتجة</span><strong>${sumMilk.toLocaleString()} لتر</strong></li>
-      <li><span>متوسط سعر الشراء / البيع</span><strong>${avgField(filtered,'bp').toLocaleString()} / ${avgField(filtered,'sp').toLocaleString()} ريال</strong></li>
-      <li><span>متوسط العائد قبل / بعد التدخل</span><strong>${avgField(filtered,'rb').toLocaleString()} / ${avgField(filtered,'ra').toLocaleString()} ريال</strong></li>
-      <li><span>متوسط العمر / إجمالي العمالة</span><strong>${avgField(filtered,'age')||'-'} سنة / ${sumWorkers.toLocaleString()} عامل</strong></li>
-    </ul>`;
-
-  latestConsRows = tgtList.map(t => {
+  document.getElementById('consTableBody').innerHTML = tgtList.map(t => {
     const done = filtered.filter(r => r.c === t.user && r.d === t.dist).length;
-    const tgt = t.target * stageMult, rem = tgt - done, ok = rem <= 0;
+    const tgt = t.target * stageMult; const rem = tgt - done; const ok = rem <= 0;
     const p = tgt > 0 ? Math.min(100, Math.round((done/tgt)*100)) : 0;
-    return { user: t.user, distAr: DIST_NAMES[t.dist], tgt, done, rem, pct: p, ok };
-  });
-
-  const low12 = [...latestConsRows].sort((a,b)=>a.pct-b.pct).slice(0, 12);
-  makeChart('chConsPerf', {
-    type: 'bar',
-    data: {
-      labels: low12.map(x => x.user),
-      datasets: [{ label: 'نسبة الإنجاز %', data: low12.map(x => x.pct), backgroundColor: low12.map(x => x.ok ? '#205C3B' : (x.pct>=70 ? '#D49A32' : '#C34C4C')), borderRadius: 6 }]
-    },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { max: 100, beginAtZero: true } }, plugins: { legend: { display: false } } }
-  });
-
-  renderConsTable();
+    return `<tr><td class="right">${t.user}</td><td>${DIST_NAMES[t.dist]}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td>${p}%</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
+  }).join('');
 }
 
 document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => {
