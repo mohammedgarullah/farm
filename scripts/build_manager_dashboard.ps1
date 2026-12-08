@@ -1,0 +1,920 @@
+﻿. "$PSScriptRoot\common.ps1"
+
+$ReportDir = Join-Path (Split-Path $PSScriptRoot -Parent) "reports"
+if (-not (Test-Path $ReportDir)) { New-Item -ItemType Directory -Path $ReportDir -Force | Out-Null }
+$WebDir = Join-Path $ReportDir "web"
+if (-not (Test-Path $WebDir)) { New-Item -ItemType Directory -Path $WebDir -Force | Out-Null }
+
+function Map-AgriConsultant([string]$gov, [string]$raw) {
+    $norm = ($raw -replace '[.\s]+', ' ').Trim()
+    $k = $norm -replace 'ة', 'ه' -replace '[أإآ]', 'ا' -replace 'ى', 'ي'
+    switch ($gov) {
+        'abyan' {
+            if ($k -match 'علي محفوظ') { return 'علي محفوظ مشرع' }
+            if ($k -match '^(بدر|يدر)\s*محمد\s*حيدره') { return 'بدر محمد حيدرة' }
+            if ($k -match 'احمد محمد كرامه') { return 'احمد كرامة بن قفلة' }
+            if ($k -match 'عبدالقادر خضر') { return 'عبد القادر خضر السميطي' }
+            if ($k -match '^(باسم|ياسم) سالم عبدالله') { return 'باسم سالم عقيل' }
+            if ($k -match 'حيدره منصور حيدره') { return 'حيدرة منصور حيدرة' }
+            if ($k -match 'سعيده علي فرج') { return 'سعيدة الاكوع' }
+            if ($k -match 'جواد عبد\s*الرحمن قائد') { return 'جواد عبد الرحمن قائد' }
+            if ($k -match 'مياس علوي حسن القديري') { return 'مياس علوي القديري' }
+            if ($k -match 'محفوظ عوض') { return 'محفوظ الدقيل' }
+            if ($k -match 'عماد صالح صومل عطاء') { return 'عماد صالح صومل' }
+            if ($k -match 'علي احمد منذوق') { return 'علي احمد الجبيلي' }
+            if ($k -match 'فتحي علي عبدالله ابوراس') { return 'فتحي علي ابوراس' }
+            if ($k -match 'ا?احمد\s*م[حج][مك]د\s*(ال|ا?ا?)عبد') { return 'احمد محمد العبد' }
+        }
+        'hadramout' {
+            if ($k -match 'ماجد علي محمد دويداء') { return 'ماجد علي دويداء' }
+            if ($k -match 'رشيد سعيد مبارك باصحيح') { return 'رشيد سعيد مبارك باصحيح' }
+            if ($k -match 'ابراهيم علي.*السمين') { return 'إبراهيم علي السمين' }
+            if ($k -match 'صبري محفوظ') { return 'صبري باحريش' }
+            if ($k -match 'امين.*عبدالله عيديد') { return 'امين ابوبكرعيديد' }
+            if ($k -match 'فهمي سعيد هادي حماد') { return 'فهمي سعيد حماد' }
+            if ($k -match 'سالم كرامه حميد باخريصه') { return 'سالم باخريصه' }
+            if ($k -match 'مبروك\s*عبد\s*الزبيري') { return 'مبروك الزبيري' }
+            if ($k -match 'لطفي برك سالم باجهام') { return 'لطفي باجهام' }
+            if ($k -match 'عمر كرامه سعيد التمور') { return 'عمر التمور' }
+            if ($k -match 'احمد محفوظ خميس بارجيب') { return 'احمد بارجيب' }
+            if ($k -match 'عبدالله.*محفوظ') { return 'عبدالله بن محفوظ' }
+            if ($k -match 'حسني عبدالمولي هادي بازمول') { return 'حسني عبدالمولى بازمول' }
+            if ($k -match 'يعقوب سعيد سالم') { return 'يعقوب بامعبد' }
+        }
+        'marib' {
+            if ($k -match 'حسين علي محمد عصيم') { return 'حسين علي محمد عصيم' }
+            if ($k -match 'علي حسين احمد الشليف') { return 'علي حسين احمد الشليف' }
+            if ($k -match 'عبدالله علي احمد.*منيف') { return 'عبدالله علي احمد قاسم منيف' }
+            if ($k -match 'احمد\s*عبد\s*الله') { return 'احمد عبدالله عبدربه الفجغمي' }
+            if ($k -match 'ناجي علي عبدالله التركي') { return 'ناجي علي عبدالله التركي' }
+            if ($k -match 'مرعي ناصر محسن كريشان') { return 'مرعي ناصر محسن كريشان' }
+            if ($k -match 'فجاس سعيد سالم|فجاس السيفي') { return 'فجاس سعيد الاعذال' }
+            if ($k -match 'عبدالله قايد عسكر ابواصبع') { return 'عبدالله قايد أبو عسكر اصبع' }
+            if ($k -match 'دليل احمد قاسم سبولان') { return 'دليل احمد قاسم سبولان' }
+            if ($k -match 'عبدالله حسن احمد حسن وعه') { return 'عبدالله حسن احمد وعه' }
+            if ($k -match 'خالد محمد ناصر السيفي') { return 'خالد محمد ناصر السيفي' }
+            if ($k -match 'عبد\s*الوهاب') { return 'عبدالوهاب السبئي' }
+        }
+    }
+    return $null
+}
+
+function Map-AnimalConsultant([string]$district, [string]$raw) {
+    $norm = ($raw -replace '[،\s]+', ' ').Trim()
+    $k = $norm -replace 'ة', 'ه' -replace '[أإآ]', 'ا' -replace 'ى', 'ي'
+    switch ($district) {
+        'tarim' {
+            if ($k -match 'ابراهيم حيمديه') { return 'ابراهيم حيمديه' }
+            if ($k -match 'عارف رجب عاشور بامزروع') { return 'عارف رجب عاشور بامزروع' }
+            if ($k -match 'عبدالله فرج عبدالله مؤمن') { return 'عبدالله فرج عبدالله مؤمن' }
+        }
+        'zingibar' {
+            if ($k -match 'امين احمد كد[هة]') { return 'امين احمد كدة' }
+            if ($k -match 'سالم صالح هادي دوش[نم]') { return 'سالم صالح هادي دوشن' }
+            if ($k -match 'علي\s*ناصر\s*جابر') { return 'علي ناصر جابر' }
+            if ($k -match 'عيدروس عمر.*نس(ي|ب)ر') { return 'عيدروس عمر نسير' }
+            if ($k -match '(امبارك|مبارك) احمد عبد\s*الله') { return 'مبارك احمد عبد الله' }
+            if ($k -match 'محسن سالم.*بدو') { return 'محسن سالم بدو' }
+            if ($k -match '^(ناصر|نتصر) محمد.*جحلان') { return 'ناصر محمد جحلان' }
+        }
+        'seiyun' {
+            if ($k -match 'امين.*بن ناصر') { return 'امين خميس بن ناصر' }
+            if ($k -match 'عثمان عاشور') { return 'عثمان عاشور بن عبود' }
+            if ($k -match 'ناصر عامر عبدالله العامري') { return 'ناصر عامر عبدالله العامري' }
+        }
+        'marib_alwadi' {
+            if ($k -match 'احمد عبدالله حسين الرشيدي') { return 'احمد عبدالله حسين الرشيدي' }
+            if ($k -match 'احمد محمد ناصر مفتاح') { return 'احمد محمد ناصر مفتاح' }
+            if ($k -match 'حزام عبدالله محمد الحاصبي') { return 'حزام عبدالله محمد الحاصبي' }
+            if ($k -match 'عبد\s*المجيد قاسم احمد') { return 'عبدالمجيد قاسم احمد' }
+            if ($k -match 'عدنان قاسم احمد الحاصبي') { return 'عدنان قاسم احمد الحاصبي' }
+            if ($k -match '^علي قاسم') { return 'علي قاسم احمد بحيبح' }
+            if ($k -match 'محمد احمد صالح الحليسي') { return 'محمد احمد صالح الحليسي' }
+            if ($k -match 'محمد\s*عبدربه عوض عيشان') { return 'محمد عبدربه عوض عيشان' }
+            if ($k -match 'مها.*مقبل سعيد') { return 'مهاء مقبل سعيد مسعد بحيبح' }
+        }
+    }
+    return $null
+}
+
+$agriTargets = @(
+    @{ user='احمد كرامة بن قفلة'; target=30; dist='zingibar' },
+    @{ user='احمد محمد العبد'; target=30; dist='zingibar' },
+    @{ user='باسم سالم عقيل'; target=30; dist='zingibar' },
+    @{ user='بدر محمد حيدرة'; target=30; dist='zingibar' },
+    @{ user='جواد عبد الرحمن قائد'; target=30; dist='zingibar' },
+    @{ user='حيدرة منصور حيدرة'; target=30; dist='zingibar' },
+    @{ user='سعيدة الاكوع'; target=20; dist='zingibar' },
+    @{ user='عبد القادر خضر السميطي'; target=30; dist='zingibar' },
+    @{ user='علي احمد الجبيلي'; target=30; dist='zingibar' },
+    @{ user='علي محفوظ مشرع'; target=30; dist='zingibar' },
+    @{ user='عماد صالح صومل'; target=30; dist='zingibar' },
+    @{ user='فتحي علي ابوراس'; target=30; dist='zingibar' },
+    @{ user='محفوظ الدقيل'; target=30; dist='zingibar' },
+    @{ user='مياس علوي القديري'; target=20; dist='zingibar' },
+    @{ user='احمد بارجيب'; target=26; dist='tarim' },
+    @{ user='سالم باخريصه'; target=23; dist='tarim' },
+    @{ user='صبري باحريش'; target=25; dist='tarim' },
+    @{ user='عبدالله بن محفوظ'; target=24; dist='tarim' },
+    @{ user='عمر التمور'; target=23; dist='tarim' },
+    @{ user='لطفي باجهام'; target=23; dist='tarim' },
+    @{ user='يعقوب بامعبد'; target=21; dist='tarim' },
+    @{ user='إبراهيم علي السمين'; target=23; dist='seiyun' },
+    @{ user='امين ابوبكرعيديد'; target=24; dist='seiyun' },
+    @{ user='حسني عبدالمولى بازمول'; target=23; dist='seiyun' },
+    @{ user='رشيد سعيد مبارك باصحيح'; target=23; dist='seiyun' },
+    @{ user='فهمي سعيد حماد'; target=24; dist='seiyun' },
+    @{ user='ماجد علي دويداء'; target=23; dist='seiyun' },
+    @{ user='مبروك الزبيري'; target=24; dist='seiyun' },
+    @{ user='احمد عبدالله عبدربه الفجغمي'; target=30; dist='marib_alwadi' },
+    @{ user='حسين علي محمد عصيم'; target=30; dist='marib_alwadi' },
+    @{ user='خالد محمد ناصر السيفي'; target=30; dist='marib_alwadi' },
+    @{ user='دليل احمد قاسم سبولان'; target=33; dist='marib_alwadi' },
+    @{ user='عبدالله حسن احمد وعه'; target=30; dist='marib_alwadi' },
+    @{ user='عبدالله علي احمد قاسم منيف'; target=30; dist='marib_alwadi' },
+    @{ user='عبدالله قايد أبو عسكر اصبع'; target=30; dist='marib_alwadi' },
+    @{ user='عبدالوهاب السبئي'; target=32; dist='marib_alwadi' },
+    @{ user='علي حسين احمد الشليف'; target=32; dist='marib_alwadi' },
+    @{ user='فجاس سعيد الاعذال'; target=33; dist='marib_alwadi' },
+    @{ user='مرعي ناصر محسن كريشان'; target=32; dist='marib_alwadi' },
+    @{ user='ناجي علي عبدالله التركي'; target=30; dist='marib_alwadi' }
+)
+
+$animalTargets = @(
+    @{ user='ابراهيم حيمديه'; target=58; dist='tarim' },
+    @{ user='عارف رجب عاشور بامزروع'; target=57; dist='tarim' },
+    @{ user='عبدالله فرج عبدالله مؤمن'; target=60; dist='tarim' },
+    @{ user='امين احمد كدة'; target=50; dist='zingibar' },
+    @{ user='سالم صالح هادي دوشن'; target=50; dist='zingibar' },
+    @{ user='علي ناصر جابر'; target=50; dist='zingibar' },
+    @{ user='عيدروس عمر نسير'; target=50; dist='zingibar' },
+    @{ user='مبارك احمد عبد الله'; target=50; dist='zingibar' },
+    @{ user='محسن سالم بدو'; target=50; dist='zingibar' },
+    @{ user='ناصر محمد جحلان'; target=50; dist='zingibar' },
+    @{ user='امين خميس بن ناصر'; target=58; dist='seiyun' },
+    @{ user='عثمان عاشور بن عبود'; target=58; dist='seiyun' },
+    @{ user='ناصر عامر عبدالله العامري'; target=59; dist='seiyun' },
+    @{ user='احمد عبدالله حسين الرشيدي'; target=40; dist='marib_alwadi' },
+    @{ user='احمد محمد ناصر مفتاح'; target=40; dist='marib_alwadi' },
+    @{ user='حزام عبدالله محمد الحاصبي'; target=50; dist='marib_alwadi' },
+    @{ user='عبدالمجيد قاسم احمد'; target=50; dist='marib_alwadi' },
+    @{ user='عدنان قاسم احمد الحاصبي'; target=50; dist='marib_alwadi' },
+    @{ user='علي قاسم احمد بحيبح'; target=40; dist='marib_alwadi' },
+    @{ user='محمد احمد صالح الحليسي'; target=50; dist='marib_alwadi' },
+    @{ user='محمد عبدربه عوض عيشان'; target=40; dist='marib_alwadi' },
+    @{ user='مهاء مقبل سعيد مسعد بحيبح'; target=40; dist='marib_alwadi' }
+)
+
+Write-Output "Fetching form schemas and live data from KoboToolbox..."
+$wc = New-Object System.Net.WebClient
+$wc.Encoding = [System.Text.Encoding]::UTF8
+$wc.Headers.Add("Authorization", "Token $KOBO_TOKEN")
+
+function Get-ChoiceMap([string]$Uid) {
+    $asset = ($wc.DownloadString("https://kf.kobotoolbox.org/api/v2/assets/$Uid/?format=json")) | ConvertFrom-Json
+    $qList = @{}
+    foreach ($q in $asset.content.survey) {
+        if ($q.select_from_list_name) { $qList[[string]$q.'$xpath'] = [string]$q.select_from_list_name }
+    }
+    $listChoices = @{}
+    foreach ($c in $asset.content.choices) {
+        $ln = [string]$c.list_name
+        if (-not $listChoices.ContainsKey($ln)) { $listChoices[$ln] = @{} }
+        $lbl = if ($c.label) { ($c.label -join ' / ').Trim() } else { [string]$c.name }
+        $listChoices[$ln][[string]$c.name] = $lbl
+    }
+    return @{ qList = $qList; listChoices = $listChoices }
+}
+
+function Resolve-Choice($cmap, [string]$xpath, [string]$code) {
+    if (-not $code -or $code.Trim() -eq '') { return '' }
+    $ln = $cmap.qList[$xpath]
+    if ($ln -and $cmap.listChoices.ContainsKey($ln) -and $cmap.listChoices[$ln].ContainsKey($code)) {
+        return $cmap.listChoices[$ln][$code]
+    }
+    return $code
+}
+
+function Resolve-MultiChoice($cmap, [string]$xpath, [string]$raw) {
+    if (-not $raw -or $raw.Trim() -eq '') { return @() }
+    $out = @()
+    foreach ($tok in ($raw.Trim() -split '\s+')) {
+        $lbl = Resolve-Choice $cmap $xpath $tok
+        if ($lbl) { $out += $lbl }
+    }
+    return $out
+}
+
+function Safe-Num($v) {
+    $s = [string]$v
+    if ($s -match '^-?\d+(\.\d+)?$') { return [double]$s }
+    return 0.0
+}
+
+$agriCmap = Get-ChoiceMap $AGRI_UID
+$animalCmap = Get-ChoiceMap $ANIMAL_UID
+
+$agriFields = @(
+    '_id', '_validation_status', 'consultant_info/governorate', 'consultant_info/district', 'consultant_info/consultant_name',
+    'beneficiary_info/gender', 'beneficiary_info/age', '__002', '__038', '_56465', '_65465',
+    'group_gr2rs78/__005',
+    'group_gr2rs78/__008', 'group_gr2rs78/__009', 'group_gr2rs78/_878654654', 'group_gr2rs78/__011',
+    'group_gr2rs78/__012', 'group_gr2rs78/__013', 'group_gr2rs78/__014', 'group_gr2rs78/__015', 'group_gr2rs78/__016', 'group_gr2rs78/__017',
+    'group_gb0rb54/__020', 'group_gb0rb54/__021',
+    'group_tq8uk54/_', 'group_tq8uk54/group_zf4uj06/__003', 'group_tq8uk54/group_zf4uj06/__026', 'group_tq8uk54/__027', 'group_tq8uk54/__004', 'group_tq8uk54/group_lm39h29/__030',
+    'group_ut3rl41/__033', 'group_ut3rl41/__034', 'group_ut3rl41/__035', 'group_ut3rl41/__036'
+)
+$agriRows = Get-KoboAllRows -AssetUid $AGRI_UID -Fields $agriFields
+
+$animalFields = @(
+    '_id', '_validation_status', 'consultant_info/district', 'consultant_info/consultant_name',
+    'beneficiary_info/gender', 'beneficiary_info/age', '_7896', 'intervention_info/intervention_type', 'intervention_info/inputs',
+    'tasmeen_group/feed_types', 'tasmeen_group/sheep_count_buy', 'tasmeen_group/avg_buy_price', 'tasmeen_group/avg_sell_price', 'tasmeen_group/dead_sheep_tasmeen',
+    'tarbiya_group/sheep_count_start', 'tarbiya_group/newborn_count', 'tarbiya_group/milk_qty', 'tarbiya_group/dead_sheep_tarbiya',
+    'health_info/has_disease', 'management_info/revenue_before', 'management_info/revenue_after', 'management_info/ownership_type', 'management_info/permanent_workers', 'management_info/seasonal_workers'
+)
+$animalRows = Get-KoboAllRows -AssetUid $ANIMAL_UID -Fields $animalFields
+
+$nonPlantRows = ($wc.DownloadString("https://kf.kobotoolbox.org/api/v2/assets/acdRjpEEGMpHUSafRcxYdg/data/?limit=200&format=json") | ConvertFrom-Json).results
+$feedRows = ($wc.DownloadString("https://kf.kobotoolbox.org/api/v2/assets/abUr6WFR6QApsXDgFBiYce/data/?limit=200&format=json") | ConvertFrom-Json).results
+
+$agriData = New-Object System.Collections.ArrayList
+$agriNotApp = 0
+foreach ($r in $agriRows) {
+    $isNA = ($r._validation_status -and $r._validation_status.uid -eq 'validation_status_not_approved')
+    if ($isNA) { $agriNotApp++; continue }
+    $gov = [string]$r.'consultant_info/governorate'
+    $dist = [string]$r.'consultant_info/district'
+    $cons = Map-AgriConsultant $gov ([string]$r.'consultant_info/consultant_name')
+    if (-not $cons) { continue }
+    $st = switch ([string]$r.'__002') { '/' { 1 }; '*' { 2 }; '-' { 3 }; default { 0 } }
+    $area = Safe-Num $r.__038
+    $crops = @{}
+    $cropMap = @(
+        @{ f='group_gr2rs78/__008'; k='ذرة' },
+        @{ f='group_gr2rs78/__009'; k='لوبيا' },
+        @{ f='group_gr2rs78/_878654654'; k='دخن' },
+        @{ f='group_gr2rs78/__011'; k='سمسم' },
+        @{ f='group_gr2rs78/__012'; k='باميا' },
+        @{ f='group_gr2rs78/__013'; k='بصل' },
+        @{ f='group_gr2rs78/__014'; k='طماطم (شتلة)' },
+        @{ f='group_gr2rs78/__015'; k='فلفل حار (شتلة)' },
+        @{ f='group_gr2rs78/__016'; k='كوسا' },
+        @{ f='group_gr2rs78/__017'; k='بونيكام' }
+    )
+    foreach ($cm in $cropMap) {
+        $v = [string]$r.$($cm.f)
+        if ($v -match '^\d+(\.\d+)?$') { $crops[$cm.k] = [double]$v }
+    }
+    [void]$agriData.Add(@{
+        d=$dist; c=$cons; s=$st; a=$area; age=(Safe-Num $r.'beneficiary_info/age')
+        g=Resolve-Choice $agriCmap 'beneficiary_info/gender' ([string]$r.'beneficiary_info/gender')
+        it=Resolve-Choice $agriCmap 'group_gr2rs78/__005' ([string]$r.'group_gr2rs78/__005')
+        pl=Resolve-Choice $agriCmap '_56465' ([string]$r.'_56465')
+        npr=Resolve-Choice $agriCmap '_65465' ([string]$r.'_65465')
+        rd=Resolve-Choice $agriCmap 'group_gb0rb54/__020' ([string]$r.'group_gb0rb54/__020')
+        sl=Resolve-Choice $agriCmap 'group_gb0rb54/__021' ([string]$r.'group_gb0rb54/__021')
+        pst=Resolve-Choice $agriCmap 'group_tq8uk54/_' ([string]$r.'group_tq8uk54/_')
+        frt=Resolve-Choice $agriCmap 'group_tq8uk54/group_zf4uj06/__003' ([string]$r.'group_tq8uk54/group_zf4uj06/__003')
+        ft=Resolve-Choice $agriCmap 'group_tq8uk54/group_zf4uj06/__026' ([string]$r.'group_tq8uk54/group_zf4uj06/__026')
+        irr=Resolve-Choice $agriCmap 'group_tq8uk54/__027' ([string]$r.'group_tq8uk54/__027')
+        wd=Resolve-Choice $agriCmap 'group_tq8uk54/__004' ([string]$r.'group_tq8uk54/__004')
+        pm=@(Resolve-MultiChoice $agriCmap 'group_tq8uk54/group_lm39h29/__030' ([string]$r.'group_tq8uk54/group_lm39h29/__030'))
+        hq=(Safe-Num $r.'group_ut3rl41/__033') + (Safe-Num $r.'group_ut3rl41/__034')
+        hr=(Safe-Num $r.'group_ut3rl41/__035') + (Safe-Num $r.'group_ut3rl41/__036')
+        cr=$crops
+    })
+}
+
+$animalData = New-Object System.Collections.ArrayList
+$animalNotApp = 0
+foreach ($r in $animalRows) {
+    $raw = [string]$r.'consultant_info/consultant_name'
+    if ($raw.Trim() -ieq 'Gfxc') { continue }
+    $isNA = ($r._validation_status -and $r._validation_status.uid -eq 'validation_status_not_approved')
+    if ($isNA) { $animalNotApp++; continue }
+    $dist = [string]$r.'consultant_info/district'
+    $cons = Map-AnimalConsultant $dist $raw
+    if (-not $cons) { continue }
+    $st = switch ([string]$r.'_7896') { 'AUTOMA25TIC' { 1 }; 'AUTO5MATIC' { 2 }; 'AUTO98MATIC' { 3 }; default { 0 } }
+    [void]$animalData.Add(@{
+        d=$dist; c=$cons; s=$st; age=(Safe-Num $r.'beneficiary_info/age')
+        g=Resolve-Choice $animalCmap 'beneficiary_info/gender' ([string]$r.'beneficiary_info/gender')
+        it=Resolve-Choice $animalCmap 'intervention_info/intervention_type' ([string]$r.'intervention_info/intervention_type')
+        inp=@(Resolve-MultiChoice $animalCmap 'intervention_info/inputs' ([string]$r.'intervention_info/inputs'))
+        ft=@(Resolve-MultiChoice $animalCmap 'tasmeen_group/feed_types' ([string]$r.'tasmeen_group/feed_types'))
+        sb=Safe-Num $r.'tasmeen_group/sheep_count_buy'
+        bp=Safe-Num $r.'tasmeen_group/avg_buy_price'
+        sp=Safe-Num $r.'tasmeen_group/avg_sell_price'
+        sd1=Safe-Num $r.'tasmeen_group/dead_sheep_tasmeen'
+        ss=Safe-Num $r.'tarbiya_group/sheep_count_start'
+        nb=Safe-Num $r.'tarbiya_group/newborn_count'
+        mk=Safe-Num $r.'tarbiya_group/milk_qty'
+        sd2=Safe-Num $r.'tarbiya_group/dead_sheep_tarbiya'
+        dis=Resolve-Choice $animalCmap 'health_info/has_disease' ([string]$r.'health_info/has_disease')
+        rb=Safe-Num $r.'management_info/revenue_before'
+        ra=Safe-Num $r.'management_info/revenue_after'
+        own=Resolve-Choice $animalCmap 'management_info/ownership_type' ([string]$r.'management_info/ownership_type')
+        wk=(Safe-Num $r.'management_info/permanent_workers') + (Safe-Num $r.'management_info/seasonal_workers')
+    })
+}
+
+$npTotal=0; $npPlanted=0; $npNot=0
+foreach ($r in $nonPlantRows) {
+    $npTotal += [int]$r.'farmers_summary/total_supervised_farmers'
+    $npPlanted += [int]$r.'farmers_summary/planted_farmers'
+    $npNot += [int]$r.'farmers_summary/not_planted_farmers'
+}
+
+$nowStr = (Get-Date).ToString("yyyy-MM-dd HH:mm")
+$agriJson = (@{
+    updatedAt=$nowStr; totalRaw=$agriRows.Count; notApp=$agriNotApp
+    nonPlant=@{ forms=$nonPlantRows.Count; total=$npTotal; planted=$npPlanted; notPlanted=$npNot }
+    targets=$agriTargets; rows=@($agriData)
+}) | ConvertTo-Json -Depth 6 -Compress
+
+$animalJson = (@{
+    updatedAt=$nowStr; totalRaw=$animalRows.Count; notApp=$animalNotApp
+    feed=@{ forms=$feedRows.Count }
+    targets=$animalTargets; rows=@($animalData)
+}) | ConvertTo-Json -Depth 6 -Compress
+
+$sharedCss = @'
+  :root {
+    --primary: #1b4332; --primary-light: #2d6a4f; --accent: #1d4ed8; --bg: #f4f6f9;
+    --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --muted: #64748b;
+    --green-bg: #dcfce7; --green-fg: #166534; --red-bg: #fee2e2; --red-fg: #991b1b;
+    --amber-bg: #fef3c7; --amber-fg: #92400e;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .header {
+    background: linear-gradient(135deg, #1b4332, #2d6a4f);
+    color: #fff; padding: 18px 26px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .header.animal-hdr { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+  .header h1 { margin: 0; font-size: 20px; }
+  .header .sub { font-size: 13px; opacity: 0.92; margin-top: 4px; }
+  .nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .nav-btn {
+    text-decoration: none; color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.38);
+    padding: 8px 15px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .nav-btn.current { background: #fff; color: #0f172a; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border);
+    padding: 12px 26px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .pill {
+    border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pill.animal-act.active { background: var(--accent); border-color: var(--accent); }
+  .sel { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; background: #fff; min-width: 190px; }
+  .container { max-width: 1320px; margin: 20px auto; padding: 0 18px 44px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 15px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+  .kpi-title { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 8px; }
+  .progress-bar { height: 100%; background: var(--primary-light); }
+  .section-title { font-size: 15.5px; font-weight: 700; color: var(--primary); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .legend { list-style: none; padding: 0; margin: 0; flex: 1; min-width: 150px; }
+  .legend li { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 4px 0; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-left: 7px; }
+  .vchart { display: flex; align-items: flex-end; justify-content: space-around; height: 180px; padding: 14px 8px 4px; border-bottom: 2px solid var(--border); gap: 10px; }
+  .vbar-col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+  .vbar-val { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .vbar { width: 42px; max-width: 100%; border-radius: 6px 6px 0 0; transition: height .3s; }
+  .vbar-lbl { font-size: 12px; font-weight: 600; margin-top: 6px; text-align: center; color: var(--muted); }
+  .bar-row { margin-bottom: 10px; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .bar-track { background: #eef2f6; height: 10px; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #1e3a5f; color: #fff; padding: 9px 8px; text-align: center; font-weight: 600; }
+  td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; }
+  td.right { text-align: right; font-weight: 600; }
+  tr:hover td { background: #f8fafc; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+  .b-ok { background: var(--green-bg); color: var(--green-fg); }
+  .b-no { background: var(--red-bg); color: var(--red-fg); }
+  .cons-box { border: 2px solid var(--primary-light); background: #f0fdf4; margin-bottom: 18px; }
+  .cons-box.animal-box { border-color: var(--accent); background: #eff6ff; }
+  .stat-list { list-style: none; padding: 0; margin: 0; }
+  .stat-list li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
+  @media print { .toolbar, .nav-btn { display: none !important; } body { background: #fff; } .card { box-shadow: none; break-inside: avoid; } }
+'@
+
+$sharedJsHelpers = @'
+const DIST_NAMES = { zingibar:'زنجبار - أبين', tarim:'تريم - حضرموت', seiyun:'سيئون - حضرموت', marib_alwadi:'مأرب الوادي - مأرب' };
+const PALETTE = ['#2d6a4f', '#2563eb', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#64748b'];
+
+function countBy(arr, key) {
+  const m = {};
+  for (const r of arr) { const v = (r[key] || '').trim(); if (v) m[v] = (m[v] || 0) + 1; }
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+function countMultiBy(arr, key) {
+  const m = {};
+  for (const r of arr) {
+    const list = r[key];
+    if (!Array.isArray(list)) continue;
+    for (const v of list) { const t = (v || '').trim(); if (t) m[t] = (m[t] || 0) + 1; }
+  }
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+function avgField(arr, key) {
+  const vals = arr.map(r => Number(r[key]) || 0).filter(v => v > 0);
+  return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : 0;
+}
+
+function renderDonutCard(title, entries) {
+  if (!entries.length) return `<div class="card"><h3 class="section-title">${title}</h3><p style="color:var(--muted);font-size:13px;">لا توجد بيانات في هذه المرحلة</p></div>`;
+  const total = entries.reduce((s, x) => s + x[1], 0) || 1;
+  const r = 46, c = 2 * Math.PI * r;
+  let offset = 0;
+  const circles = entries.slice(0, 6).map(([lbl, cnt], idx) => {
+    const frac = cnt / total;
+    const dash = frac * c;
+    const col = PALETTE[idx % PALETTE.length];
+    const seg = `<circle cx="60" cy="60" r="${r}" fill="transparent" stroke="${col}" stroke-width="20" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"/>`;
+    offset += dash;
+    return seg;
+  }).join('');
+  const legend = entries.slice(0, 6).map(([lbl, cnt], idx) => {
+    const pct = Math.round((cnt / total) * 100);
+    return `<li><span><span class="dot" style="background:${PALETTE[idx % PALETTE.length]}"></span>${lbl}</span><strong>${cnt} (${pct}%)</strong></li>`;
+  }).join('');
+  return `<div class="card"><h3 class="section-title">${title}</h3><div class="donut-wrap">
+    <svg width="120" height="120" viewBox="0 0 120 120">${circles}<text x="60" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#1e293b">${total}</text></svg>
+    <ul class="legend">${legend}</ul>
+  </div></div>`;
+}
+
+function renderBarsCard(title, entries, color) {
+  if (!entries.length) return `<div class="card"><h3 class="section-title">${title}</h3><p style="color:var(--muted);font-size:13px;">لا توجد بيانات في هذه المرحلة</p></div>`;
+  const total = entries.reduce((s, x) => s + x[1], 0) || 1;
+  const rows = entries.slice(0, 7).map(([lbl, cnt]) => {
+    const pct = Math.round((cnt / total) * 100);
+    return `<div class="bar-row"><div class="bar-lbl"><span>${lbl}</span><span>${cnt} (${pct}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+  }).join('');
+  return `<div class="card"><h3 class="section-title">${title} <span style="font-size:12px;color:var(--muted)">(${total})</span></h3>${rows}</div>`;
+}
+
+function renderVerticalDistChart(title, items, color) {
+  const cols = items.map(it => {
+    const pct = it.tgt > 0 ? Math.min(100, Math.round((it.done / it.tgt) * 100)) : 0;
+    return `<div class="vbar-col"><div class="vbar-val">${it.done}/${it.tgt} (${pct}%)</div>
+      <div class="vbar" style="height:${Math.max(4, pct)}%;background:${color}"></div>
+      <div class="vbar-lbl">${it.label}</div></div>`;
+  }).join('');
+  return `<div class="card"><h3 class="section-title">${title}</h3><div class="vchart">${cols}</div></div>`;
+}
+'@
+
+# ---------------- PAGE 1: AGRICULTURAL (index.html) ----------------
+$agriHtmlTemplate = @'
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير التدخل الزراعي — مشروع AVCDP</title>
+<style>__CSS__</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>تقرير التدخل الزراعي — مشروع تعزيز سلسلة القيمة الزراعية (AVCDP)</h1>
+    <div class="sub">آخر تحديث: <span id="updatedAt"></span> | العرض الحالي: <strong id="stageBanner"></strong></div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-btn current" href="index.html">التدخل الزراعي</a>
+    <a class="nav-btn" href="animal.html">التدخل الحيواني</a>
+    <button class="nav-btn" onclick="window.print()">طباعة / PDF</button>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="stage-pills">
+    <span style="font-weight:700;font-size:13px;color:#475569;">المرحلة:</span>
+    <button class="pill active" data-stage="1">المرحلة الأولى</button>
+    <button class="pill" data-stage="2">المرحلة الثانية</button>
+    <button class="pill" data-stage="3">المرحلة الثالثة</button>
+    <button class="pill" data-stage="all">الإجمالي (3 مراحل)</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <select id="distFilter" class="sel">
+      <option value="all">جميع المديريات</option>
+      <option value="zingibar">زنجبار - أبين</option>
+      <option value="tarim">تريم - حضرموت</option>
+      <option value="seiyun">سيئون - حضرموت</option>
+      <option value="marib_alwadi">مأرب الوادي - مأرب</option>
+    </select>
+    <select id="consSelect" class="sel">
+      <option value="all">-- اختر الاستشاري (عرض الكل) --</option>
+    </select>
+  </div>
+</div>
+
+<div class="container">
+  <div id="consSpotlight"></div>
+  <div class="grid-4" id="kpiGrid"></div>
+  <div class="grid-2" id="chartsRow1"></div>
+  <div class="grid-3" id="chartsRow2"></div>
+  <div class="grid-3" id="chartsRow3"></div>
+  <div class="card">
+    <h3 class="section-title">ملخص إنجاز جميع الاستشاريين (التدخل الزراعي) — <span id="tblTitle"></span></h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>اسم الاستشاري</th><th>المديرية</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>النسبة</th><th>الحالة</th></tr></thead>
+        <tbody id="consTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = __DATA__;
+__HELPERS__
+const STAGE_LABELS = { '1':'المرحلة الأولى', '2':'المرحلة الثانية', '3':'المرحلة الثالثة', 'all':'الإجمالي (جميع المراحل)' };
+let currentStage = '1';
+document.getElementById('updatedAt').textContent = DATA.updatedAt;
+
+function populateConsultants() {
+  const dist = document.getElementById('distFilter').value;
+  const sel = document.getElementById('consSelect');
+  const prev = sel.value;
+  const list = DATA.targets.filter(t => dist === 'all' || t.dist === dist).sort((a,b) => a.user.localeCompare(b.user, 'ar'));
+  sel.innerHTML = '<option value="all">-- اختر الاستشاري (عرض الكل) --</option>' +
+    list.map(t => `<option value="${t.user}">${t.user} (${DIST_NAMES[t.dist]})</option>`).join('');
+  if (list.some(t => t.user === prev)) sel.value = prev;
+}
+
+function render() {
+  const dist = document.getElementById('distFilter').value;
+  const cons = document.getElementById('consSelect').value;
+  const stageMult = currentStage === 'all' ? 3 : 1;
+  document.getElementById('stageBanner').textContent = STAGE_LABELS[currentStage];
+  document.getElementById('tblTitle').textContent = STAGE_LABELS[currentStage];
+
+  const baseRows = DATA.rows.filter(r => (dist === 'all' || r.d === dist) && (cons === 'all' || r.c === cons));
+  const filtered = baseRows.filter(r => currentStage === 'all' || String(r.s) === currentStage);
+
+  const tgtList = DATA.targets.filter(t => (dist === 'all' || t.dist === dist) && (cons === 'all' || t.user === cons));
+  const totalTgt = tgtList.reduce((s, x) => s + x.target * stageMult, 0);
+  const pct = totalTgt > 0 ? Math.min(100, Math.round((filtered.length / totalTgt) * 100)) : 0;
+  const totalArea = filtered.reduce((s, r) => s + (r.a || 0), 0);
+
+  // Consultant Spotlight Card when a specific consultant is chosen
+  if (cons !== 'all') {
+    const tObj = DATA.targets.find(t => t.user === cons);
+    const s1 = baseRows.filter(r => r.s === 1).length;
+    const s2 = baseRows.filter(r => r.s === 2).length;
+    const s3 = baseRows.filter(r => r.s === 3).length;
+    const mkStageRow = (lbl, done, tgt) => {
+      const rem = tgt - done; const ok = rem <= 0;
+      return `<tr><td class="right">${lbl}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
+    };
+    document.getElementById('consSpotlight').innerHTML = `<div class="card cons-box">
+      <h3 class="section-title">تقرير الاستشاري: ${cons} (${DIST_NAMES[tObj.dist]}) — المطلوب في كل مرحلة: ${tObj.target}</h3>
+      <table><thead><tr><th>المرحلة</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+      <tbody>${mkStageRow('المرحلة الأولى', s1, tObj.target)}${mkStageRow('المرحلة الثانية', s2, tObj.target)}${mkStageRow('المرحلة الثالثة', s3, tObj.target)}</tbody></table>
+    </div>`;
+  } else {
+    document.getElementById('consSpotlight').innerHTML = '';
+  }
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="card"><div class="kpi-title">المرفوع الفعلي (${STAGE_LABELS[currentStage]})</div>
+      <div class="kpi-val">${filtered.length.toLocaleString()} <span style="font-size:15px;color:var(--muted)">/ ${totalTgt.toLocaleString()}</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="kpi-sub">نسبة الإنجاز: <strong>${pct}%</strong> | المتبقي: <strong>${totalTgt - filtered.length}</strong></div></div>
+    <div class="card"><div class="kpi-title">إجمالي المساحات المزروعة</div>
+      <div class="kpi-val">${Math.round(totalArea).toLocaleString()} <span style="font-size:14px;color:var(--muted)">م²</span></div>
+      <div class="kpi-sub">يعادل <strong>${(totalArea/4200).toFixed(1)}</strong> فدان (1 فدان = 4,200 م²)</div></div>
+    <div class="card"><div class="kpi-title">استمارة متابعة غير الزارعين</div>
+      <div class="kpi-val">${DATA.nonPlant.forms} <span style="font-size:14px;color:var(--muted)">/ 40 استشاري</span></div>
+      <div class="kpi-sub">زرعوا: <strong>${DATA.nonPlant.planted}</strong> من ${DATA.nonPlant.total} (${DATA.nonPlant.total?((DATA.nonPlant.planted/DATA.nonPlant.total)*100).toFixed(1):0}%)</div></div>
+    <div class="card"><div class="kpi-title">متوسط العمر والمساحة للمستفيد</div>
+      <div class="kpi-val">${avgField(filtered, 'age') || '-'} <span style="font-size:14px;color:var(--muted)">سنة</span></div>
+      <div class="kpi-sub">متوسط المساحة: <strong>${filtered.length ? Math.round(totalArea / filtered.length).toLocaleString() : 0} م²</strong> | مستهدف الوثيقة: <strong>500 حبوب / 610 خضار</strong></div></div>
+  `;
+
+  // Charts Row 1: Vertical Dist Chart + Stage Comparison Chart
+  const distKeys = dist === 'all' ? ['zingibar', 'tarim', 'seiyun', 'marib_alwadi'] : [dist];
+  const distItems = distKeys.map(dk => ({
+    label: DIST_NAMES[dk],
+    done: DATA.rows.filter(r => r.d === dk && (cons==='all'||r.c===cons) && (currentStage==='all'||String(r.s)===currentStage)).length,
+    tgt: DATA.targets.filter(t => t.dist === dk && (cons==='all'||t.user===cons)).reduce((s,x)=>s+x.target*stageMult, 0)
+  }));
+  const stageBaseTgt = tgtList.reduce((s,x)=>s+x.target, 0);
+  const stageItems = [1,2,3].map(st => ({
+    label: STAGE_LABELS[String(st)],
+    done: baseRows.filter(r => r.s === st).length,
+    tgt: stageBaseTgt
+  }));
+  document.getElementById('chartsRow1').innerHTML =
+    renderVerticalDistChart('الإنجاز حسب المديرية (' + STAGE_LABELS[currentStage] + ')', distItems, '#2d6a4f') +
+    renderVerticalDistChart('مقارنة الإنجاز عبر المراحل الثلاث', stageItems, '#1d4ed8');
+
+  // Crops table + Donut Charts
+  const cropAgg = {};
+  for (const r of filtered) {
+    if (!r.cr) continue;
+    for (const [k, v] of Object.entries(r.cr)) {
+      if (!cropAgg[k]) cropAgg[k] = { cnt: 0, qty: 0 };
+      cropAgg[k].cnt++; cropAgg[k].qty += Number(v) || 0;
+    }
+  }
+  const cropHtml = Object.entries(cropAgg).sort((a,b)=>b[1].cnt-a[1].cnt)
+    .map(([k,v]) => `<tr><td class="right">${k}</td><td>${v.cnt}</td><td><strong>${Number(v.qty.toFixed(2)).toLocaleString()}</strong></td></tr>`).join('');
+
+  document.getElementById('chartsRow2').innerHTML =
+    renderDonutCard('توزيع المستفيدين حسب الجنس', countBy(filtered, 'g')) +
+    renderDonutCard('هل قام المزارع بالزراعة؟', countBy(filtered, 'pl')) +
+    `<div class="card"><h3 class="section-title">الأصناف والكميات المستلمة</h3><div style="max-height:220px;overflow-y:auto;">
+      <table><thead><tr><th>الصنف</th><th>العدد</th><th>الكمية</th></tr></thead><tbody>${cropHtml || '<tr><td colspan="3">لا توجد بيانات</td></tr>'}</tbody></table></div></div>`;
+
+  // Stage-specific Question Charts
+  if (currentStage === '2') {
+    document.getElementById('chartsRow3').innerHTML =
+      renderDonutCard('المرحلة الثانية: هل توجد آفات؟', countBy(filtered, 'pst')) +
+      renderDonutCard('المرحلة الثانية: التسميد ونوع السماد', countBy(filtered, 'ft').length ? countBy(filtered, 'ft') : countBy(filtered, 'frt')) +
+      renderBarsCard('المرحلة الثانية: الري وطرق المكافحة والحشائش', countBy(filtered, 'irr').concat(countMultiBy(filtered, 'pm')).concat(countBy(filtered, 'wd')), '#d97706');
+  } else if (currentStage === '3') {
+    const sumHQ = filtered.reduce((s,r)=>s+(r.hq||0),0);
+    const sumHR = filtered.reduce((s,r)=>s+(r.hr||0),0);
+    document.getElementById('chartsRow3').innerHTML =
+      renderDonutCard('نوع التدخل (حبوب / خضروات)', countBy(filtered, 'it')) +
+      `<div class="card"><h3 class="section-title">بيانات الحصاد والعائد (المرحلة الثالثة)</h3>
+        <ul class="stat-list">
+          <li><span>إجمالي كمية الحصاد</span><strong>${sumHQ.toLocaleString()} كجم</strong></li>
+          <li><span>إجمالي العائد من الحصاد</span><strong>${sumHR.toLocaleString()} ريال</strong></li>
+        </ul></div>` +
+      renderBarsCard('أسباب عدم الزراعة (إن وجدت)', countBy(filtered, 'npr'), '#d97706');
+  } else {
+    document.getElementById('chartsRow3').innerHTML =
+      renderDonutCard('نوع التدخل (حبوب / خضروات)', countBy(filtered, 'it')) +
+      renderDonutCard('جاهزية الموقع', countBy(filtered, 'rd')) +
+      renderBarsCard('نوع التربة', countBy(filtered, 'sl'), '#d97706');
+  }
+
+  document.getElementById('consTableBody').innerHTML = tgtList.map(t => {
+    const done = filtered.filter(r => r.c === t.user && r.d === t.dist).length;
+    const tgt = t.target * stageMult; const rem = tgt - done; const ok = rem <= 0;
+    const p = tgt > 0 ? Math.min(100, Math.round((done/tgt)*100)) : 0;
+    return `<tr><td class="right">${t.user}</td><td>${DIST_NAMES[t.dist]}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td>${p}%</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
+  }).join('');
+}
+
+document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); currentStage = b.dataset.stage; render();
+}));
+document.getElementById('distFilter').addEventListener('change', () => { populateConsultants(); render(); });
+document.getElementById('consSelect').addEventListener('change', render);
+populateConsultants(); render();
+</script>
+</body>
+</html>
+'@
+
+# ---------------- PAGE 2: ANIMAL (animal.html) ----------------
+$animalHtmlTemplate = @'
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير التدخل الحيواني — مشروع AVCDP</title>
+<style>__CSS__</style>
+</head>
+<body>
+<div class="header animal-hdr">
+  <div>
+    <h1>تقرير التدخل الحيواني — مشروع تعزيز سلسلة القيمة الزراعية (AVCDP)</h1>
+    <div class="sub">آخر تحديث: <span id="updatedAt"></span> | العرض الحالي: <strong id="stageBanner"></strong></div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-btn" href="index.html">التدخل الزراعي</a>
+    <a class="nav-btn current" href="animal.html">التدخل الحيواني</a>
+    <button class="nav-btn" onclick="window.print()">طباعة / PDF</button>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="stage-pills">
+    <span style="font-weight:700;font-size:13px;color:#475569;">النزول:</span>
+    <button class="pill animal-act active" data-stage="1">النزول الأول</button>
+    <button class="pill animal-act" data-stage="2">النزول الثاني</button>
+    <button class="pill animal-act" data-stage="3">النزول الثالث</button>
+    <button class="pill animal-act" data-stage="all">الإجمالي (3 نزولات)</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <select id="distFilter" class="sel">
+      <option value="all">جميع المديريات</option>
+      <option value="zingibar">زنجبار - أبين</option>
+      <option value="tarim">تريم - حضرموت</option>
+      <option value="seiyun">سيئون - حضرموت</option>
+      <option value="marib_alwadi">مأرب الوادي - مأرب</option>
+    </select>
+    <select id="consSelect" class="sel">
+      <option value="all">-- اختر الاستشاري (عرض الكل) --</option>
+    </select>
+  </div>
+</div>
+
+<div class="container">
+  <div id="consSpotlight"></div>
+  <div class="grid-4" id="kpiGrid"></div>
+  <div class="grid-2" id="chartsRow1"></div>
+  <div class="grid-3" id="chartsRow2"></div>
+  <div class="grid-2" id="chartsRow3"></div>
+  <div class="card">
+    <h3 class="section-title" style="color:var(--accent)">ملخص إنجاز جميع الاستشاريين (التدخل الحيواني) — <span id="tblTitle"></span></h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>اسم الاستشاري</th><th>المديرية</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>النسبة</th><th>الحالة</th></tr></thead>
+        <tbody id="consTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = __DATA__;
+__HELPERS__
+const STAGE_LABELS = { '1':'النزول الأول', '2':'النزول الثاني', '3':'النزول الثالث', 'all':'الإجمالي (جميع النزولات)' };
+let currentStage = '1';
+document.getElementById('updatedAt').textContent = DATA.updatedAt;
+
+function populateConsultants() {
+  const dist = document.getElementById('distFilter').value;
+  const sel = document.getElementById('consSelect');
+  const prev = sel.value;
+  const list = DATA.targets.filter(t => dist === 'all' || t.dist === dist).sort((a,b) => a.user.localeCompare(b.user, 'ar'));
+  sel.innerHTML = '<option value="all">-- اختر الاستشاري (عرض الكل) --</option>' +
+    list.map(t => `<option value="${t.user}">${t.user} (${DIST_NAMES[t.dist]})</option>`).join('');
+  if (list.some(t => t.user === prev)) sel.value = prev;
+}
+
+function render() {
+  const dist = document.getElementById('distFilter').value;
+  const cons = document.getElementById('consSelect').value;
+  const stageMult = currentStage === 'all' ? 3 : 1;
+  document.getElementById('stageBanner').textContent = STAGE_LABELS[currentStage];
+  document.getElementById('tblTitle').textContent = STAGE_LABELS[currentStage];
+
+  const baseRows = DATA.rows.filter(r => (dist === 'all' || r.d === dist) && (cons === 'all' || r.c === cons));
+  const filtered = baseRows.filter(r => currentStage === 'all' || String(r.s) === currentStage);
+
+  const tgtList = DATA.targets.filter(t => (dist === 'all' || t.dist === dist) && (cons === 'all' || t.user === cons));
+  const totalTgt = tgtList.reduce((s, x) => s + x.target * stageMult, 0);
+  const pct = totalTgt > 0 ? Math.min(100, Math.round((filtered.length / totalTgt) * 100)) : 0;
+
+  if (cons !== 'all') {
+    const tObj = DATA.targets.find(t => t.user === cons);
+    const n1 = baseRows.filter(r => r.s === 1).length;
+    const n2 = baseRows.filter(r => r.s === 2).length;
+    const n3 = baseRows.filter(r => r.s === 3).length;
+    const mkRow = (lbl, done, tgt) => {
+      const rem = tgt - done; const ok = rem <= 0;
+      return `<tr><td class="right">${lbl}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
+    };
+    document.getElementById('consSpotlight').innerHTML = `<div class="card cons-box animal-box">
+      <h3 class="section-title" style="color:var(--accent)">تقرير الاستشاري: ${cons} (${DIST_NAMES[tObj.dist]}) — المطلوب في كل نزول: ${tObj.target}</h3>
+      <table><thead><tr><th>النزول</th><th>المطلوب</th><th>المرفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+      <tbody>${mkRow('النزول الأول', n1, tObj.target)}${mkRow('النزول الثاني', n2, tObj.target)}${mkRow('النزول الثالث', n3, tObj.target)}</tbody></table>
+    </div>`;
+  } else {
+    document.getElementById('consSpotlight').innerHTML = '';
+  }
+
+  const sumBuy = filtered.reduce((s,r)=>s+(r.sb||0),0);
+  const sumStart = filtered.reduce((s,r)=>s+(r.ss||0),0);
+  const sumNewborn = filtered.reduce((s,r)=>s+(r.nb||0),0);
+  const sumMilk = filtered.reduce((s,r)=>s+(r.mk||0),0);
+  const sumDead = filtered.reduce((s,r)=>s+(r.sd1||0)+(r.sd2||0),0);
+  const sumWorkers = filtered.reduce((s,r)=>s+(r.wk||0),0);
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="card"><div class="kpi-title">المرفوع الفعلي (${STAGE_LABELS[currentStage]})</div>
+      <div class="kpi-val" style="color:var(--accent)">${filtered.length.toLocaleString()} <span style="font-size:15px;color:var(--muted)">/ ${totalTgt.toLocaleString()}</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;background:var(--accent)"></div></div>
+      <div class="kpi-sub">نسبة الإنجاز: <strong>${pct}%</strong> | المتبقي: <strong>${totalTgt - filtered.length}</strong></div></div>
+    <div class="card"><div class="kpi-title">إجمالي الأغنام (شراء + بدء النشاط)</div>
+      <div class="kpi-val">${(sumBuy + sumStart).toLocaleString()} <span style="font-size:14px;color:var(--muted)">رأس</span></div>
+      <div class="kpi-sub">شراء (تسمين): <strong>${sumBuy.toLocaleString()}</strong> | تربية: <strong>${sumStart.toLocaleString()}</strong></div></div>
+    <div class="card"><div class="kpi-title">المواليد الجديدة وإنتاج الألبان</div>
+      <div class="kpi-val" style="color:var(--green-fg)">${sumNewborn.toLocaleString()} <span style="font-size:14px;color:var(--muted)">مولود</span></div>
+      <div class="kpi-sub">إنتاج الألبان: <strong>${sumMilk.toLocaleString()} لتر</strong> | النافق: <strong style="color:var(--red-fg)">${sumDead}</strong></div></div>
+    <div class="card"><div class="kpi-title">العمالة والأعلاف ومستهدف الوثيقة</div>
+      <div class="kpi-val">${sumWorkers.toLocaleString()} <span style="font-size:14px;color:var(--muted)">عامل</span></div>
+      <div class="kpi-sub">متوسط العمر: <strong>${avgField(filtered, 'age') || '-'} سنة</strong> | استمارة الأعلاف: <strong>${DATA.feed.forms} تقرير</strong></div></div>
+  `;
+
+  const distKeys = dist === 'all' ? ['zingibar', 'tarim', 'seiyun', 'marib_alwadi'] : [dist];
+  const distItems = distKeys.map(dk => ({
+    label: DIST_NAMES[dk],
+    done: DATA.rows.filter(r => r.d === dk && (cons==='all'||r.c===cons) && (currentStage==='all'||String(r.s)===currentStage)).length,
+    tgt: DATA.targets.filter(t => t.dist === dk && (cons==='all'||t.user===cons)).reduce((s,x)=>s+x.target*stageMult, 0)
+  }));
+  const stageBaseTgt = tgtList.reduce((s,x)=>s+x.target, 0);
+  const stageItems = [1,2,3].map(st => ({
+    label: STAGE_LABELS[String(st)],
+    done: baseRows.filter(r => r.s === st).length,
+    tgt: stageBaseTgt
+  }));
+  document.getElementById('chartsRow1').innerHTML =
+    renderVerticalDistChart('الإنجاز حسب المديرية (' + STAGE_LABELS[currentStage] + ')', distItems, '#2563eb') +
+    renderVerticalDistChart('مقارنة الإنجاز عبر النزولات الثلاثة', stageItems, '#2d6a4f');
+
+  document.getElementById('chartsRow2').innerHTML =
+    renderDonutCard('توزيع المستفيدين حسب الجنس', countBy(filtered, 'g')) +
+    renderDonutCard('نوع التدخل (تسمين / تربية)', countBy(filtered, 'it')) +
+    renderDonutCard('الحالات المرضية في القطيع', countBy(filtered, 'dis'));
+
+  document.getElementById('chartsRow3').innerHTML =
+    renderBarsCard('المدخلات المستلمة وأنواع الأعلاف', countMultiBy(filtered, 'inp').concat(countMultiBy(filtered, 'ft')), '#2563eb') +
+    `<div class="card"><h3 class="section-title" style="color:var(--accent)">مؤشرات القطيع والأسعار والعائد</h3>
+      <ul class="stat-list">
+        <li><span>أغنام عند الشراء / البدء</span><strong>${sumBuy.toLocaleString()} / ${sumStart.toLocaleString()} رأس</strong></li>
+        <li><span>المواليد الجديدة / النافق</span><strong><span style="color:var(--green-fg)">${sumNewborn}</span> / <span style="color:var(--red-fg)">${sumDead}</span> رأس</strong></li>
+        <li><span>كمية الألبان المنتجة</span><strong>${sumMilk.toLocaleString()} لتر</strong></li>
+        <li><span>متوسط سعر الشراء / البيع</span><strong>${avgField(filtered,'bp').toLocaleString()} / ${avgField(filtered,'sp').toLocaleString()} ريال</strong></li>
+        <li><span>متوسط العائد قبل / بعد التدخل</span><strong>${avgField(filtered,'rb').toLocaleString()} / ${avgField(filtered,'ra').toLocaleString()} ريال</strong></li>
+        <li><span>متوسط العمر / إجمالي العمالة</span><strong>${avgField(filtered,'age') || '-'} سنة / ${sumWorkers.toLocaleString()} عامل</strong></li>
+      </ul></div>`;
+
+  document.getElementById('consTableBody').innerHTML = tgtList.map(t => {
+    const done = filtered.filter(r => r.c === t.user && r.d === t.dist).length;
+    const tgt = t.target * stageMult; const rem = tgt - done; const ok = rem <= 0;
+    const p = tgt > 0 ? Math.min(100, Math.round((done/tgt)*100)) : 0;
+    return `<tr><td class="right">${t.user}</td><td>${DIST_NAMES[t.dist]}</td><td>${tgt}</td><td><strong>${done}</strong></td><td>${rem}</td><td>${p}%</td><td><span class="badge ${ok?'b-ok':'b-no'}">${ok?'اكمل':'ناقص'}</span></td></tr>`;
+  }).join('');
+}
+
+document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); currentStage = b.dataset.stage; render();
+}));
+document.getElementById('distFilter').addEventListener('change', () => { populateConsultants(); render(); });
+document.getElementById('consSelect').addEventListener('change', render);
+populateConsultants(); render();
+</script>
+</body>
+</html>
+'@
+
+$agriHtml = $agriHtmlTemplate.Replace('__CSS__', $sharedCss).Replace('__HELPERS__', $sharedJsHelpers).Replace('__DATA__', $agriJson)
+$animalHtml = $animalHtmlTemplate.Replace('__CSS__', $sharedCss).Replace('__HELPERS__', $sharedJsHelpers).Replace('__DATA__', $animalJson)
+
+$WebIndex = Join-Path $WebDir "index.html"
+$WebAnimal = Join-Path $WebDir "animal.html"
+$agriHtml | Set-Content -Path $WebIndex -Encoding UTF8
+$animalHtml | Set-Content -Path $WebAnimal -Encoding UTF8
+Copy-Item -Path $WebIndex -Destination (Join-Path $ReportDir "تقرير_المدير_التفاعلي_AVCDP.html") -Force
+Copy-Item -Path $WebAnimal -Destination (Join-Path $ReportDir "تقرير_الحيواني_التفاعلي_AVCDP.html") -Force
+Write-Output "SUCCESS: Generated index.html (Agri) and animal.html (Animal)"
+
+function Publish-ToGitHub([string]$LocalPath, [string]$RepoPath) {
+    $ghHeaders = @{
+        "Authorization" = "Bearer $GH_TOKEN"
+        "Accept"        = "application/vnd.github+json"
+        "User-Agent"    = "AVCDP-Dashboard-Publisher"
+    }
+    $apiUrl = "https://api.github.com/repos/$GH_REPO/contents/$RepoPath"
+    $sha = $null
+    try {
+        $dirList = Invoke-RestMethod -Uri "https://api.github.com/repos/$GH_REPO/contents/?ref=$GH_BRANCH" -Headers $ghHeaders -Method Get
+        $matchFile = $dirList | Where-Object { $_.path -eq $RepoPath }
+        if ($matchFile) { $sha = $matchFile.sha }
+    } catch { }
+    $bytes = [System.IO.File]::ReadAllBytes($LocalPath)
+    $b64 = [Convert]::ToBase64String($bytes)
+    $ghBody = @{
+        message = "Update $RepoPath (" + (Get-Date).ToString("yyyy-MM-dd HH:mm") + ")"
+        content = $b64
+        branch  = $GH_BRANCH
+    }
+    if ($sha) { $ghBody.sha = $sha }
+    $ghJson = $ghBody | ConvertTo-Json -Compress
+    $resp = Invoke-RestMethod -Uri $apiUrl -Headers $ghHeaders -Method Put -Body ([System.Text.Encoding]::UTF8.GetBytes($ghJson)) -ContentType "application/json; charset=utf-8"
+    Write-Output "Published $RepoPath -> commit $($resp.commit.sha)"
+}
+
+if ($GH_TOKEN -and $GH_REPO) {
+    Publish-ToGitHub $WebIndex "index.html"
+    Publish-ToGitHub $WebAnimal "animal.html"
+    Write-Output "LIVE URLs: https://mohammedgarullah.github.io/farm/ and https://mohammedgarullah.github.io/farm/animal.html"
+}
