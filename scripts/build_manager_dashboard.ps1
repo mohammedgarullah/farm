@@ -12,7 +12,7 @@ function Map-AgriConsultant([string]$gov, [string]$raw) {
         'abyan' {
             if ($k -match 'علي محفوظ') { return 'علي محفوظ مشرع' }
             if ($k -match '^(بدر|يدر)\s*محمد\s*حيدره') { return 'بدر محمد حيدرة' }
-            if ($k -match 'احمد محمد كرامه') { return 'احمد كرامة بن قفلة' }
+            if ($k -match 'احمد محمد كرامه') { return 'احمد محمد كرامة بن قفلة' }
             if ($k -match 'عبدالقادر خضر') { return 'عبد القادر خضر السميطي' }
             if ($k -match '^(باسم|ياسم) سالم عبدالله') { return 'باسم سالم عقيل' }
             if ($k -match 'حيدره منصور حيدره') { return 'حيدرة منصور حيدرة' }
@@ -51,7 +51,7 @@ function Map-AgriConsultant([string]$gov, [string]$raw) {
             if ($k -match 'فجاس سعيد سالم|فجاس السيفي') { return 'فجاس سعيد الاعذال' }
             if ($k -match 'عبدالله قايد عسكر ابواصبع') { return 'عبدالله قايد أبو عسكر اصبع' }
             if ($k -match 'دليل احمد قاسم سبولان') { return 'دليل احمد قاسم سبولان' }
-            if ($k -match 'عبدالله حسن احمد حسن وعه') { return 'عبدالله حسن احمد وعه' }
+            if ($k -match 'عبدالله حسن احمد(\s+حسن)?\s+وعه') { return 'عبدالله حسن احمد وعه' }
             if ($k -match 'خالد محمد ناصر السيفي') { return 'خالد محمد ناصر السيفي' }
             if ($k -match 'عبد\s*الوهاب') { return 'عبدالوهاب السبئي' }
         }
@@ -70,7 +70,7 @@ function Map-AnimalConsultant([string]$district, [string]$raw) {
         }
         'zingibar' {
             if ($k -match 'امين احمد كد[هة]') { return 'امين احمد كدة' }
-            if ($k -match 'سالم صالح هادي دوش[نم]') { return 'سالم صالح هادي دوشن' }
+            if ($k -match '^سالم صالح(\s+هادي)?(\s+دوش[نم])?$') { return 'سالم صالح هادي دوشن' }
             if ($k -match 'علي\s*ناصر\s*جابر') { return 'علي ناصر جابر' }
             if ($k -match 'عيدروس عمر.*نس(ي|ب)ر') { return 'عيدروس عمر نسير' }
             if ($k -match '(امبارك|مبارك) احمد عبد\s*الله') { return 'مبارك احمد عبد الله' }
@@ -98,7 +98,7 @@ function Map-AnimalConsultant([string]$district, [string]$raw) {
 }
 
 $agriTargets = @(
-    @{ user='احمد كرامة بن قفلة'; target=30; dist='zingibar' },
+    @{ user='احمد محمد كرامة بن قفلة'; target=30; dist='zingibar' },
     @{ user='احمد محمد العبد'; target=30; dist='zingibar' },
     @{ user='باسم سالم عقيل'; target=30; dist='zingibar' },
     @{ user='بدر محمد حيدرة'; target=30; dist='zingibar' },
@@ -215,8 +215,8 @@ $agriCmap = Get-ChoiceMap $AGRI_UID
 $animalCmap = Get-ChoiceMap $ANIMAL_UID
 
 $agriFields = @(
-    '_id', '_validation_status', 'consultant_info/governorate', 'consultant_info/district', 'consultant_info/consultant_name',
-    'beneficiary_info/gender', 'beneficiary_info/age', '__002', '__038', '_56465', '_65465',
+    '_id', '_validation_status', '_attachments', 'consultant_info/governorate', 'consultant_info/district', 'consultant_info/consultant_name',
+    'beneficiary_info/farmer_name', 'beneficiary_info/gender', 'beneficiary_info/age', '__002', '__038', '_56465', '_65465',
     'group_gr2rs78/__005',
     'group_gr2rs78/__008', 'group_gr2rs78/__009', 'group_gr2rs78/_878654654', 'group_gr2rs78/__011',
     'group_gr2rs78/__012', 'group_gr2rs78/__013', 'group_gr2rs78/__014', 'group_gr2rs78/__015', 'group_gr2rs78/__016', 'group_gr2rs78/__017',
@@ -227,8 +227,8 @@ $agriFields = @(
 $agriRows = Get-KoboAllRows -AssetUid $AGRI_UID -Fields $agriFields
 
 $animalFields = @(
-    '_id', '_validation_status', 'consultant_info/district', 'consultant_info/consultant_name',
-    'beneficiary_info/gender', 'beneficiary_info/age', '_7896', 'intervention_info/intervention_type', 'intervention_info/inputs',
+    '_id', '_validation_status', '_attachments', 'consultant_info/district', 'consultant_info/consultant_name',
+    'beneficiary_info/farmer_name', 'beneficiary_info/gender', 'beneficiary_info/age', '_7896', 'intervention_info/intervention_type', 'intervention_info/inputs',
     'tasmeen_group/feed_types', 'tasmeen_group/sheep_count_buy', 'tasmeen_group/avg_buy_price', 'tasmeen_group/avg_sell_price', 'tasmeen_group/dead_sheep_tasmeen',
     'tarbiya_group/sheep_count_start', 'tarbiya_group/newborn_count', 'tarbiya_group/milk_qty', 'tarbiya_group/dead_sheep_tarbiya',
     'health_info/has_disease', 'management_info/revenue_before', 'management_info/revenue_after', 'management_info/ownership_type', 'management_info/permanent_workers', 'management_info/seasonal_workers'
@@ -283,6 +283,8 @@ foreach ($r in $agriRows) {
         hq=(Safe-Num $r.'group_ut3rl41/__033') + (Safe-Num $r.'group_ut3rl41/__034')
         hr=(Safe-Num $r.'group_ut3rl41/__035') + (Safe-Num $r.'group_ut3rl41/__036')
         cr=$crops
+        fn=(([string]$r.'beneficiary_info/farmer_name' -replace '\s+', ' ').Trim())
+        ph=@(if ($r._attachments) { $r._attachments | ForEach-Object { "$($r._id)/$($_.id)" } })
     })
 }
 
@@ -316,6 +318,8 @@ foreach ($r in $animalRows) {
         ra=Safe-Num $r.'management_info/revenue_after'
         own=Resolve-Choice $animalCmap 'management_info/ownership_type' ([string]$r.'management_info/ownership_type')
         wk=(Safe-Num $r.'management_info/permanent_workers') + (Safe-Num $r.'management_info/seasonal_workers')
+        fn=(([string]$r.'beneficiary_info/farmer_name' -replace '\s+', ' ').Trim())
+        ph=@(if ($r._attachments) { $r._attachments | ForEach-Object { "$($r._id)/$($_.id)" } })
     })
 }
 
@@ -415,7 +419,23 @@ $sharedCss = @'
     .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     .chart-box { height: 235px; }
   }
-  @media print { .toolbar, .nav-btn { display: none !important; } body { background: #fff; } .card { box-shadow: none; break-inside: avoid; } thead { display: table-header-group; } }
+  .photo-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .photo-strip { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 10px; -webkit-overflow-scrolling:touch; }
+  .photo-card { flex:0 0 165px; scroll-snap-align:start; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:#f8fafc; cursor:pointer; transition:transform .15s; }
+  .photo-card:hover { transform:translateY(-2px); border-color:var(--primary); }
+  .photo-card img { width:100%; height:115px; object-fit:cover; display:block; background:#e2e8f0; }
+  .photo-meta { padding:6px 8px; font-size:11.5px; line-height:1.35; }
+  .photo-meta b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .photo-meta span { color:var(--muted); font-size:11px; }
+  .photo-nav-btn { border:1px solid var(--border); background:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-family:inherit; font-weight:700; font-size:12px; }
+  .lb-overlay { position:fixed; inset:0; background:rgba(15,23,42,.86); z-index:9999; display:none; align-items:center; justify-content:center; padding:14px; }
+  .lb-overlay.open { display:flex; }
+  .lb-box { background:#fff; border-radius:14px; max-width:760px; width:100%; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.4); }
+  .lb-top { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--border); gap:8px; }
+  .lb-img-wrap { background:#0f172a; display:flex; align-items:center; justify-content:center; max-height:70vh; overflow:hidden; }
+  .lb-img-wrap img { max-width:100%; max-height:70vh; object-fit:contain; }
+  .lb-foot { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-top:1px solid var(--border); gap:8px; }
+  @media print { .toolbar, .nav-btn, #photosBox, .lb-overlay { display: none !important; } body { background: #fff; } .card { box-shadow: none; break-inside: avoid; } thead { display: table-header-group; } }
 '@
 
 $sharedJsHelpers = @'
@@ -542,6 +562,81 @@ function avgField(arr, key) {
   const vals = arr.map(r => Number(r[key]) || 0).filter(v => v > 0);
   return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : 0;
 }
+
+const MEDIA_BASE = 'https://avcdp-media.avcdp-ye.workers.dev/';
+let GAL_PHOTOS = [];
+let GAL_IDX = 0;
+
+function mediaUrl(formType, ref, sz) {
+  const parts = String(ref).split('/');
+  return `${MEDIA_BASE}?f=${formType}&id=${parts[0]}&a=${parts[1]}&sz=${sz || 'medium'}`;
+}
+
+function renderPhotoGallery(containerId, formType, rows, stageLabels) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  GAL_PHOTOS = [];
+  for (const r of rows) {
+    if (!Array.isArray(r.ph) || !r.ph.length) continue;
+    for (const ref of r.ph) {
+      GAL_PHOTOS.push({ formType, ref, fn: r.fn || 'مستفيد', c: r.c, s: stageLabels[String(r.s)] || '' });
+    }
+  }
+  if (!GAL_PHOTOS.length) { box.innerHTML = ''; return; }
+  const showList = GAL_PHOTOS.slice(0, 150);
+  box.innerHTML = `<div class="card">
+    <div class="photo-head">
+      <h3 class="section-title" style="margin:0;">📷 صور الميدان المرفوعة (${GAL_PHOTOS.length.toLocaleString()} صورة${GAL_PHOTOS.length > 150 ? ' — يعرض أول 150' : ''})</h3>
+      <div style="display:flex;gap:6px;">
+        <button class="photo-nav-btn" onclick="scrollPhotoStrip(-340)">▶ تمرير</button>
+        <button class="photo-nav-btn" onclick="scrollPhotoStrip(340)">تمرير ◀</button>
+      </div>
+    </div>
+    <div class="photo-strip" id="photoStrip">
+      ${showList.map((p, i) => `<div class="photo-card" onclick="openLightbox(${i})">
+        <img loading="lazy" src="${mediaUrl(p.formType, p.ref, 'small')}" alt="${p.fn}" />
+        <div class="photo-meta"><b>${p.fn}</b><span>${p.s} • ${p.c}</span></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div id="photoLightbox" class="lb-overlay" onclick="if(event.target.id==='photoLightbox')closeLightbox()">
+    <div class="lb-box">
+      <div class="lb-top"><b id="lbTitle"></b><button class="photo-nav-btn" onclick="closeLightbox()">✕ إغلاق</button></div>
+      <div class="lb-img-wrap"><img id="lbImg" src="" /></div>
+      <div class="lb-foot">
+        <button class="photo-nav-btn" onclick="stepLightbox(-1)">▶ السابقة</button>
+        <span id="lbCounter" style="font-size:12px;color:var(--muted);"></span>
+        <button class="photo-nav-btn" onclick="stepLightbox(1)">التالية ◀</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function scrollPhotoStrip(dx) {
+  const el = document.getElementById('photoStrip');
+  if (el) el.scrollBy({ left: dx, behavior: 'smooth' });
+}
+function openLightbox(idx) {
+  GAL_IDX = idx;
+  updateLightbox();
+  document.getElementById('photoLightbox').classList.add('open');
+}
+function closeLightbox() {
+  const el = document.getElementById('photoLightbox');
+  if (el) el.classList.remove('open');
+}
+function stepLightbox(dir) {
+  if (!GAL_PHOTOS.length) return;
+  GAL_IDX = (GAL_IDX + dir + GAL_PHOTOS.length) % GAL_PHOTOS.length;
+  updateLightbox();
+}
+function updateLightbox() {
+  const p = GAL_PHOTOS[GAL_IDX];
+  if (!p) return;
+  document.getElementById('lbImg').src = mediaUrl(p.formType, p.ref, 'medium');
+  document.getElementById('lbTitle').textContent = `${p.fn} — ${p.s} (${p.c})`;
+  document.getElementById('lbCounter').textContent = `${GAL_IDX + 1} / ${GAL_PHOTOS.length}`;
+}
 '@
 
 # ---------------- PAGE 1: AGRICULTURAL (index.html) ----------------
@@ -593,6 +688,7 @@ $agriHtmlTemplate = @'
 
 <div class="container">
   <div id="consSpotlight"></div>
+  <div id="photosBox"></div>
   <div class="grid-4" id="kpiGrid"></div>
   <div class="grid-2" id="chartsRow1"></div>
   <div class="grid-3" id="chartsRow2"></div>
@@ -657,6 +753,7 @@ function render() {
   } else {
     document.getElementById('consSpotlight').innerHTML = '';
   }
+  renderPhotoGallery('photosBox', 'agri', filtered, STAGE_LABELS);
 
   document.getElementById('kpiGrid').innerHTML = `
     <div class="card"><div class="kpi-title">المرفوع الفعلي (${STAGE_LABELS[currentStage]})</div>
@@ -799,6 +896,7 @@ $animalHtmlTemplate = @'
 
 <div class="container">
   <div id="consSpotlight"></div>
+  <div id="photosBox"></div>
   <div class="grid-4" id="kpiGrid"></div>
   <div class="grid-2" id="chartsRow1"></div>
   <div class="grid-3" id="chartsRow2"></div>
@@ -862,6 +960,7 @@ function render() {
   } else {
     document.getElementById('consSpotlight').innerHTML = '';
   }
+  renderPhotoGallery('photosBox', 'animal', filtered, STAGE_LABELS);
 
   const sumBuy = filtered.reduce((s,r)=>s+(r.sb||0),0);
   const sumStart = filtered.reduce((s,r)=>s+(r.ss||0),0);
