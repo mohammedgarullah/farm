@@ -284,7 +284,7 @@ foreach ($r in $agriRows) {
         hr=(Safe-Num $r.'group_ut3rl41/__035') + (Safe-Num $r.'group_ut3rl41/__036')
         cr=$crops
         fn=(([string]$r.'beneficiary_info/farmer_name' -replace '\s+', ' ').Trim())
-        ph=@(if ($r._attachments) { $r._attachments | ForEach-Object { "$($r._id)/$($_.id)" } })
+        ph=@(if ($r._attachments) { foreach ($att in $r._attachments) { $aid = if ($att.uid) { [string]$att.uid } elseif ([string]$att.download_small_url -match '/attachments/([^/]+)/') { $Matches[1] } else { '' }; if ($aid) { "$($r._id)/$aid" } } })
     })
 }
 
@@ -319,7 +319,7 @@ foreach ($r in $animalRows) {
         own=Resolve-Choice $animalCmap 'management_info/ownership_type' ([string]$r.'management_info/ownership_type')
         wk=(Safe-Num $r.'management_info/permanent_workers') + (Safe-Num $r.'management_info/seasonal_workers')
         fn=(([string]$r.'beneficiary_info/farmer_name' -replace '\s+', ' ').Trim())
-        ph=@(if ($r._attachments) { $r._attachments | ForEach-Object { "$($r._id)/$($_.id)" } })
+        ph=@(if ($r._attachments) { foreach ($att in $r._attachments) { $aid = if ($att.uid) { [string]$att.uid } elseif ([string]$att.download_small_url -match '/attachments/([^/]+)/') { $Matches[1] } else { '' }; if ($aid) { "$($r._id)/$aid" } } })
     })
 }
 
