@@ -660,6 +660,7 @@ $agriHtmlTemplate = @'
   <div class="nav-links">
     <a class="nav-btn current" href="index.html">التدخل الزراعي</a>
     <a class="nav-btn" href="animal.html">التدخل الحيواني</a>
+    <a class="nav-btn" href="stories.html">قصص النجاح</a>
     <button class="nav-btn" onclick="window.print()">طباعة / PDF</button>
   </div>
 </div>
@@ -868,6 +869,7 @@ $animalHtmlTemplate = @'
   <div class="nav-links">
     <a class="nav-btn" href="index.html">التدخل الزراعي</a>
     <a class="nav-btn current" href="animal.html">التدخل الحيواني</a>
+    <a class="nav-btn" href="stories.html">قصص النجاح</a>
     <button class="nav-btn" onclick="window.print()">طباعة / PDF</button>
   </div>
 </div>
